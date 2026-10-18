@@ -19,6 +19,9 @@ celery_app.conf.update(
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
+    # Remote control (celery inspect/control) declares a transient non-exclusive queue,
+    # which RabbitMQ 4 rejects by default and the worker crash-loops. We do not use it.
+    worker_enable_remote_control=False,
     timezone="UTC",
     # Tests run tasks inline, no broker or worker needed
     task_always_eager=settings.app_env == "test",

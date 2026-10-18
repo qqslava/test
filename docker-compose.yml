@@ -97,7 +97,7 @@ services:
         condition: service_healthy
     environment:
       DB_NULL_POOL: "true"   # see app/db.py
-    command: celery -A app.worker worker --loglevel=info --concurrency=2
+    command: celery -A app.worker worker --loglevel=info --concurrency=2 --without-mingle --without-gossip
 
   beat:
     <<: *backend
