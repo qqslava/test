@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Ставить Docker Engine + Compose plugin на Ubuntu з офіційного репозиторію Docker
+# Installs Docker Engine + Compose plugin on Ubuntu from Docker's official repo
 set -euo pipefail
 
 if command -v docker >/dev/null && docker compose version >/dev/null 2>&1; then
-  echo "Docker вже стоїть: $(docker --version)"; exit 0
+  echo "Docker is already installed: $(docker --version)"; exit 0
 fi
 
 sudo apt-get update
@@ -19,8 +19,8 @@ https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_C
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
-# Щоб не писати sudo перед кожною docker-командою
+# So docker commands work without sudo
 sudo usermod -aG docker "$USER"
 
 echo
-echo "Готово. Вийди з сесії і зайди знову (або перезавантаж ноут), щоб група docker підхопилась."
+echo "Done. Log out and back in (or reboot) so the docker group membership takes effect."

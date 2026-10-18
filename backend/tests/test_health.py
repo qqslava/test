@@ -20,7 +20,7 @@ async def test_readiness_all_services_up(client):
 async def test_readiness_reports_redis_down(client, monkeypatch):
     from app.config import get_settings
 
-    # Порт, на якому гарантовано нікого нема
+    # A port where nothing is guaranteed to listen
     monkeypatch.setattr(get_settings(), "redis_url", "redis://127.0.0.1:1/0")
     resp = await client.get("/health/ready")
     assert resp.status_code == 503

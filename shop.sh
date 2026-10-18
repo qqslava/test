@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Один вхід на всі рутинні команди, щоб не набирати довгі docker compose ...
+# Single entry point for routine commands, so you don't type long docker compose ...
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Перший запуск: створюємо .env з прикладу
-[ -f .env ] || { cp .env.example .env; echo "Створив .env з .env.example"; }
+# First run: create .env from the example
+[ -f .env ] || { cp .env.example .env; echo "Created .env from .env.example"; }
 
 DC="docker compose"
 
 case "${1:-help}" in
   up)       $DC up -d --build
-            echo "Чекаю, поки API підніметься..."
+            echo "Waiting for the API to come up..."
             for _ in $(seq 1 30); do
               curl -fsS http://localhost:8000/health/ready >/dev/null 2>&1 && break
               sleep 2
@@ -26,30 +26,30 @@ case "${1:-help}" in
   fmt)      $DC exec api ruff check --fix . && $DC exec api ruff format . ;;
   migrate)  $DC exec api alembic upgrade head ;;
   migration)
-            [ -n "${2:-}" ] || { echo "Вкажи назву: ./shop.sh migration \"add products\""; exit 1; }
+            [ -n "${2:-}" ] || { echo "Provide a name: ./shop.sh migration \"add products\""; exit 1; }
             $DC exec api alembic revision --autogenerate -m "$2" ;;
   psql)     $DC exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' ;;
   redis)    $DC exec redis redis-cli ;;
   shell)    $DC exec api bash ;;
-  nuke)     read -rp "Знести контейнери РАЗОМ з базою? [y/N] " a
+  nuke)     read -rp "Remove containers AND the database volume? [y/N] " a
             [ "$a" = "y" ] && $DC down -v ;;
   *) cat <<'EOF'
-Використання: ./shop.sh <команда>
+Usage: ./shop.sh <command>
 
-  up         зібрати і запустити все (+ перевірка здоровʼя)
-  down       зупинити
-  restart    перезапустити API
-  logs [svc] логи (за замовчуванням api)
-  ps         статус контейнерів
-  test       прогнати тести
-  lint       перевірити код (ruff)
-  fmt        автоформатування
-  migrate    застосувати міграції
-  migration  "назва"  — згенерувати нову міграцію
-  psql       консоль бази
-  redis      консоль Redis
-  shell      bash всередині API
-  nuke       знести все разом з даними
+  up         build and start everything (+ health check)
+  down       stop
+  restart    restart the API
+  logs [svc] follow logs (default: api)
+  ps         container status
+  test       run tests
+  lint       lint code (ruff)
+  fmt        auto-format code
+  migrate    apply migrations
+  migration  "name"  — autogenerate a new migration
+  psql       database console
+  redis      Redis console
+  shell      bash inside the API container
+  nuke       remove everything including data
 EOF
   ;;
 esac

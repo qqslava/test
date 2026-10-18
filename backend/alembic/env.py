@@ -16,7 +16,7 @@ DATABASE_URL = get_settings().database_url
 
 
 def run_migrations_offline() -> None:
-    """Генерує SQL без підключення до бази: alembic upgrade head --sql"""
+    """Generate SQL without a DB connection: alembic upgrade head --sql"""
     context.configure(
         url=DATABASE_URL,
         target_metadata=target_metadata,

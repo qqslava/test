@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Single entry point for routine commands, so you don't type long docker compose ...
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# First run: create .env from the example
+[ -f .env ] || { cp .env.example .env; echo "Created .env from .env.example"; }
+
+DC="docker compose"
+
+case "${1:-help}" in
+  up)       $DC up -d --build
+            echo "Waiting for the API to come up..."
+            for _ in $(seq 1 30); do
+              curl -fsS http://localhost:8000/health/ready >/dev/null 2>&1 && break
+              sleep 2
+            done
+            curl -s http://localhost:8000/health/ready; echo
+            echo "Swagger: http://localhost:8000/docs" ;;
+  down)     $DC down ;;
+  restart)  $DC restart api ;;
+  logs)     $DC logs -f "${2:-api}" ;;
+  ps)       $DC ps ;;
+  test)     $DC exec api pytest -v ;;
+  lint)     $DC exec api ruff check . && $DC exec api ruff format --check . ;;
+  fmt)      $DC exec api ruff check --fix . && $DC exec api ruff format . ;;
+  migrate)  $DC exec api alembic upgrade head ;;
+  migration)
+            [ -n "${2:-}" ] || { echo "Provide a name: ./shop.sh migration \"add products\""; exit 1; }
+            $DC exec api alembic revision --autogenerate -m "$2" ;;
+  psql)     $DC exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' ;;
+  redis)    $DC exec redis redis-cli ;;
+  shell)    $DC exec api bash ;;
+  nuke)     read -rp "Remove containers AND the database volume? [y/N] " a
+            [ "$a" = "y" ] && $DC down -v ;;
+  *) cat <<'EOF'
+Usage: ./shop.sh <command>
+
+  up         build and start everything (+ health check)
+  down       stop
+  restart    restart the API
+  logs [svc] follow logs (default: api)
+  ps         container status
+  test       run tests
+  lint       lint code (ruff)
+  fmt        auto-format code
+  migrate    apply migrations
+  migration  "name"  — autogenerate a new migration
+  psql       database console
+  redis      Redis console
+  shell      bash inside the API container
+  nuke       remove everything including data
+EOF
+  ;;
+esac

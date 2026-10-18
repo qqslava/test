@@ -1,50 +1,50 @@
 # shop
 
-Навчальний інтернет-магазин «по-дорослому»: FastAPI + PostgreSQL + Redis у Docker.
+A learning e-commerce project built the "grown-up" way: FastAPI + PostgreSQL + Redis in Docker.
 
-## Швидкий старт (Ubuntu)
+## Quick start (Ubuntu)
 
 ```bash
-./scripts/install-docker.sh   # один раз; потім перелогінься
-./shop.sh up                  # збирає і запускає все
+./scripts/install-docker.sh   # once; then log out and back in
+./shop.sh up                  # build and start everything
 ```
 
 - API: http://localhost:8000
 - Swagger: http://localhost:8000/docs
-- База з хоста (DBeaver/psql): `localhost:5432`, логін/пароль у `.env`
+- Database from the host (DBeaver/psql): `localhost:5433`, credentials in `.env`
 
-Усі команди: `./shop.sh help`
+All commands: `./shop.sh help`
 
-## Структура
+## Project layout
 
 ```
 docker-compose.yml        # db, redis, api
-.env.example              # шаблон налаштувань (.env створюється автоматично)
-shop.sh                   # обгортка над docker compose
+.env.example              # settings template (.env is created automatically)
+shop.sh                   # docker compose wrapper
 backend/
   app/
-    main.py               # точка входу FastAPI
-    config.py             # налаштування з env
-    db.py                 # async SQLAlchemy engine + сесія
+    main.py               # FastAPI entry point
+    config.py             # settings from env
+    db.py                 # async SQLAlchemy engine + session
     api/health.py         # /health (liveness), /health/ready (db + redis)
-    models/               # ORM-моделі
-  alembic/                # міграції
-  tests/                  # pytest (інтеграційні, проти реальної бази й Redis)
+    models/               # ORM models
+  alembic/                # migrations
+  tests/                  # pytest (integration, against real Postgres and Redis)
 ```
 
-## Робочий цикл зі схемою бази
+## Schema change workflow
 
-1. Змінив модель у `backend/app/models/`
-2. `./shop.sh migration "що змінилось"` — Alembic згенерує міграцію
-3. Переглянь файл у `backend/alembic/versions/` (автоген не всевидючий!)
+1. Change a model in `backend/app/models/`
+2. `./shop.sh migration "what changed"` — Alembic autogenerates a migration
+3. Review the file in `backend/alembic/versions/` (autogenerate is not omniscient!)
 4. `./shop.sh migrate`
 
-## Роадмап
+## Roadmap
 
-- [x] Етап 1 — скелет: compose, FastAPI, health-checks, міграції, тести
-- [ ] Етап 2 — юзери (JWT) і каталог, фото в MinIO
-- [ ] Етап 3 — кошик, замовлення, Celery + RabbitMQ
-- [ ] Етап 4 — тести (API + Playwright e2e), CI на GitHub Actions
-- [ ] Етап 5 — оплата в тестовому режимі
-- [ ] Етап 6 — деплой: VPS, nginx, SSL, Cloudflare, моніторинг
-- [ ] Етап 7 — виносимо платежі й нотифікації в окремі сервіси
+- [x] Stage 1 — skeleton: compose, FastAPI, health checks, migrations, tests
+- [ ] Stage 2 — users (JWT) and catalog, product images in MinIO
+- [ ] Stage 3 — cart, orders, Celery + RabbitMQ
+- [ ] Stage 4 — tests (API + Playwright e2e), CI on GitHub Actions
+- [ ] Stage 5 — payments in test mode
+- [ ] Stage 6 — deploy: VPS, nginx, SSL, Cloudflare, monitoring
+- [ ] Stage 7 — extract payments and notifications into separate services

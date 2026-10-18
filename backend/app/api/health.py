@@ -10,20 +10,20 @@ router = APIRouter(prefix="/health", tags=["health"])
 
 @router.get("")
 async def liveness() -> dict:
-    """Процес живий. Нічого зовнішнього не чіпає — для liveness-проб."""
+    """Process is alive. Touches nothing external — for liveness probes."""
     return {"status": "ok"}
 
 
 @router.get("/ready")
 async def readiness(response: Response) -> dict:
-    """Готовність приймати трафік: перевіряємо базу і Redis."""
+    """Ready to accept traffic: checks the database and Redis."""
     checks: dict[str, str] = {}
 
     try:
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
         checks["database"] = "ok"
-    except Exception as exc:  # noqa: BLE001 — у health-check нам важливий будь-який збій
+    except Exception as exc:  # noqa: BLE001 — any failure matters for a health check
         checks["database"] = f"error: {exc.__class__.__name__}"
 
     try:

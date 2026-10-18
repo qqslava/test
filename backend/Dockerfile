@@ -7,13 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Спершу тільки залежності — шар кешується, поки requirements не змінились
+# Dependencies first — this layer stays cached until requirements change
 COPY requirements.txt requirements-dev.txt ./
 RUN pip install -r requirements.txt -r requirements-dev.txt
 
 COPY . .
 
-# Не ганяємо застосунок від root
+# Don't run the app as root
 RUN useradd --create-home --uid 1000 app && chown -R app:app /app
 USER app
 

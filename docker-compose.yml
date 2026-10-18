@@ -11,7 +11,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5433:5432"   # щоб підключатись з DBeaver/psql з хоста
+      - "5433:5432"   # from host (DBeaver/psql): localhost:5433; 5432 is often taken by a local Postgres
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -39,7 +39,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app   # dev: зміни коду підхоплюються одразу
+      - ./backend:/app   # dev: code changes are picked up live
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"

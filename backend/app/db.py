@@ -7,7 +7,7 @@ from app.config import get_settings
 
 settings = get_settings()
 
-# У тестах кожен тест має свій event loop, тому пул зʼєднань там вимикаємо
+# Each test runs in its own event loop, so connection pooling is disabled in tests
 engine = create_async_engine(
     settings.database_url,
     poolclass=NullPool if settings.app_env == "test" else None,
@@ -18,6 +18,6 @@ SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:
-    """FastAPI-залежність: одна сесія на запит."""
+    """FastAPI dependency: one session per request."""
     async with SessionLocal() as session:
         yield session

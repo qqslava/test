@@ -15,6 +15,6 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-# Папка alembic/ у проєкті плутає ruff — це пакет, а не наш модуль
+# The local alembic/ folder confuses ruff — it's the package, not our module
 known-third-party = ["alembic"]
 known-first-party = ["app"]

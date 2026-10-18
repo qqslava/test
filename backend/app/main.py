@@ -10,7 +10,7 @@ from app.db import engine
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     yield
-    # Акуратно закриваємо пул зʼєднань при зупинці
+    # Gracefully close the connection pool on shutdown
     await engine.dispose()
 
 

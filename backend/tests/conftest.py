@@ -1,6 +1,6 @@
 import os
 
-# Ставимо до імпорту застосунку: engine створюється при імпорті app.db
+# Must be set before importing the app: the engine is created on app.db import
 os.environ["APP_ENV"] = "test"
 
 import pytest  # noqa: E402
