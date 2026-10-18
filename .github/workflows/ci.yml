@@ -13,11 +13,12 @@ concurrency:
 jobs:
   test:
     name: Lint, integration and e2e tests
-    runs-on: ubuntu-latest
+    # Pinned: "ubuntu-latest" silently moves to new Ubuntu releases
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # The whole stack runs exactly as it does locally: same compose file, same images,
       # real Postgres, Redis, RabbitMQ, S3 storage, Celery worker and Mailpit.
@@ -41,7 +42,7 @@ jobs:
 
       - name: Upload Playwright traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: playwright-traces
           path: e2e/test-results/
