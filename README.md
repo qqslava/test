@@ -11,6 +11,7 @@ S3-compatible storage + Celery/RabbitMQ, all in Docker.
 ./shop.sh admin admin@example.com S3cret!pw # create the first admin
 ```
 
+- Storefront: http://localhost:8080
 - API: http://localhost:8000
 - Swagger: http://localhost:8000/docs (click **Authorize**, log in with email + password)
 - Database from the host (DBeaver/psql): `localhost:5433`, credentials in `.env`
@@ -32,6 +33,8 @@ All commands: `./shop.sh help`
 | `api` | built from `backend/` | FastAPI application |
 | `worker` | same image | Celery worker: sends emails |
 | `beat` | same image | Celery scheduler: cancels unpaid orders every minute |
+| `web` | nginx | serves the storefront, proxies `/api` to the backend |
+| `e2e` | built from `e2e/` | Playwright browser tests (only with `./shop.sh e2e`) |
 
 The storage backend is swappable: the app only speaks the S3 API (boto3). To use AWS S3,
 Cloudflare R2 or anything else, change the `S3_*` settings in `.env`.
@@ -118,18 +121,54 @@ backend/
     schemas/              # request/response models
   alembic/                # migrations
   tests/                  # pytest integration tests
+frontend/                 # storefront (index.html, app.js, styles.css)
+e2e/                      # Playwright tests + their Dockerfile
+infra/nginx/              # nginx config for the storefront
+.github/workflows/        # CI
 ```
+
+## Storefront
+
+A small single-page app in plain JavaScript (`frontend/`), no framework and no build step.
+nginx serves it and proxies `/api` to FastAPI, so UI and API share one origin (no CORS).
+UI copy is Ukrainian; API error messages are English and translated in the UI.
+
+Every element the tests touch has a `data-testid`, and money values carry a raw
+`data-amount` next to the locale-formatted text, so tests don't break on copy, layout
+or number formatting changes.
 
 ## Tests
 
 ```bash
-./shop.sh test
+./shop.sh test    # integration tests (API + DB + Redis + storage)
+./shop.sh e2e     # browser tests against the running stack
 ```
+
+### Browser (e2e) tests
+
+Playwright + pytest in their own container (nothing to install locally). They drive a real
+Chromium through the storefront: search, auth, the full purchase journey, cancellation,
+out-of-stock handling, validation. The purchase test also waits for the confirmation email
+in Mailpit, so it proves the whole background pipeline works:
+API → RabbitMQ → Celery worker → SMTP. If the worker is down, that test fails.
+
+Each test creates its own uniquely named data through the API and deletes it afterwards.
+On failure, traces and screenshots land in `e2e/test-results/`; open a trace with
+`playwright show-trace <file>.zip` or at https://trace.playwright.dev.
+
+### Integration tests
 
 Tests run against real services but never touch dev data: a separate `<db>_test` database
 (migrated with the real Alembic migrations), Redis DB 15 and a `<bucket>-test` bucket.
 State is wiped before every test. Emails are captured in memory and Celery tasks run inline,
 so tests need neither the broker nor the worker.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull
+requests: it starts the full stack with the same compose file, then runs lint, integration
+tests and e2e tests. On failure it prints service logs and uploads Playwright traces as an
+artifact.
 
 ## Schema change workflow
 
@@ -143,7 +182,7 @@ so tests need neither the broker nor the worker.
 - [x] Stage 1 — skeleton: compose, FastAPI, health checks, migrations, tests
 - [x] Stage 2 — users (JWT), catalog, product images in S3 storage
 - [x] Stage 3 — cart, orders with stock reservation, Celery + RabbitMQ, emails
-- [ ] Stage 4 — e2e tests (Playwright), CI on GitHub Actions
+- [x] Stage 4 — storefront UI, Playwright e2e tests, CI on GitHub Actions
 - [ ] Stage 5 — payments in test mode
 - [ ] Stage 6 — deploy: VPS, nginx, SSL, Cloudflare, monitoring
 - [ ] Stage 7 — extract payments and notifications into separate services

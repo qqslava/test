@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Залізо — ноутбуки та комплектуючі</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="wordmark" data-testid="nav-catalog">Залізо</a>
+    <nav class="topnav" aria-label="Головне меню">
+      <a href="#/orders" data-testid="nav-orders" hidden>Мої замовлення</a>
+      <a href="#/cart" class="cart-link" data-testid="nav-cart">
+        Кошик <span class="cart-count" data-testid="cart-count">0</span>
+      </a>
+      <span class="user" data-testid="user-email" hidden></span>
+      <a href="#/login" data-testid="nav-login">Увійти</a>
+      <button type="button" class="link-button" data-testid="nav-logout" hidden>Вийти</button>
+    </nav>
+  </header>
+
+  <div class="flash" data-testid="flash" role="status" aria-live="polite" hidden></div>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="footer">
+    Навчальний магазин. Справжні гроші тут не списуються.
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

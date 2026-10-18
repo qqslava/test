@@ -87,6 +87,12 @@ services:
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
 
   worker:
     <<: *backend
@@ -97,6 +103,8 @@ services:
         condition: service_healthy
     environment:
       DB_NULL_POOL: "true"   # see app/db.py
+    # --without-mingle/--without-gossip: both declare transient non-exclusive queues,
+    # which RabbitMQ 4 rejects (worker crash-loops). Single worker, so we don't need them.
     command: celery -A app.worker worker --loglevel=info --concurrency=2 --without-mingle --without-gossip
 
   beat:
@@ -107,6 +115,38 @@ services:
       worker:
         condition: service_started
     command: celery -A app.worker beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+
+  web:
+    # Serves the storefront and proxies /api to the backend (same origin, no CORS)
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"   # storefront: http://localhost:8080
+
+  e2e:
+    # Browser tests. Not started by `up`; run with ./shop.sh e2e
+    profiles: ["e2e"]
+    build: ./e2e
+    # Run as the host user, so traces/screenshots in e2e/test-results aren't owned by root
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      web:
+        condition: service_started
+      api:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://web
+      MAILPIT_URL: http://mailpit:8025
+      E2E_ADMIN_EMAIL: ${E2E_ADMIN_EMAIL}
+      E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD}
+    volumes:
+      - ./e2e:/e2e
 
 volumes:
   pgdata:

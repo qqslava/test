@@ -20,7 +20,7 @@ celery_app.conf.update(
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
     # Remote control (celery inspect/control) declares a transient non-exclusive queue,
-    # which RabbitMQ 4 rejects by default and the worker crash-loops. We do not use it.
+    # which RabbitMQ 4 rejects by default and the worker crash-loops. We don't use it.
     worker_enable_remote_control=False,
     timezone="UTC",
     # Tests run tasks inline, no broker or worker needed
@@ -30,6 +30,8 @@ celery_app.conf.update(
         "cancel-expired-orders": {
             "task": "app.tasks.cancel_expired_orders",
             "schedule": 60.0,  # seconds
+            # If the worker is down, stale runs are dropped instead of piling up
+            "options": {"expires": 55},
         },
     },
 )

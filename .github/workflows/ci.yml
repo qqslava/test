@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch cancels the run that's already going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, integration and e2e tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The whole stack runs exactly as it does locally: same compose file, same images,
+      # real Postgres, Redis, RabbitMQ, S3 storage, Celery worker and Mailpit.
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Lint
+        run: ./shop.sh lint
+
+      - name: Integration tests
+        run: ./shop.sh test
+
+      - name: E2E tests
+        run: ./shop.sh e2e
+
+      - name: Show service logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

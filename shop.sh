@@ -17,6 +17,8 @@ while IFS= read -r line; do
 done < <(grep -E '^[A-Z_][A-Z0-9_]*=' .env.example)
 
 DC="docker compose"
+# No TTY in CI: `exec` needs -T there, otherwise it fails with "the input device is not a TTY"
+if [ -t 0 ]; then EXEC="$DC exec"; else EXEC="$DC exec -T"; fi
 
 case "${1:-help}" in
   up)       $DC up -d --build
@@ -26,6 +28,7 @@ case "${1:-help}" in
               sleep 2
             done
             curl -s http://localhost:8000/health/ready; echo
+            echo "Shop:     http://localhost:8080"
             echo "Swagger:  http://localhost:8000/docs"
             echo "Mail:     http://localhost:8025"
             echo "RabbitMQ: http://localhost:15672 (credentials in .env)" ;;
@@ -33,18 +36,23 @@ case "${1:-help}" in
   restart)  $DC restart api worker beat ;;
   logs)     $DC logs -f "${2:-api}" ;;
   ps)       $DC ps ;;
-  test)     $DC exec api pytest -v ;;
-  lint)     $DC exec api ruff check . && $DC exec api ruff format --check . ;;
-  fmt)      $DC exec api ruff check --fix . && $DC exec api ruff format . ;;
-  migrate)  $DC exec api alembic upgrade head ;;
+  test)     shift; $EXEC api pytest -v "$@" ;;
+  e2e)      shift
+            # shellcheck disable=SC1091
+            set -a; . ./.env; set +a
+            $EXEC api python -m app.cli create-admin "$E2E_ADMIN_EMAIL" "$E2E_ADMIN_PASSWORD"
+            HOST_UID=$(id -u) HOST_GID=$(id -g) $DC --profile e2e run --rm --build e2e pytest "$@" ;;
+  lint)     $EXEC api ruff check --no-cache . && $EXEC api ruff format --no-cache --check . ;;
+  fmt)      $EXEC api ruff check --no-cache --fix . && $EXEC api ruff format --no-cache . ;;
+  migrate)  $EXEC api alembic upgrade head ;;
   migration)
             [ -n "${2:-}" ] || { echo "Provide a name: ./shop.sh migration \"add products\""; exit 1; }
-            $DC exec api alembic revision --autogenerate -m "$2" ;;
+            $EXEC api alembic revision --autogenerate -m "$2" ;;
   admin)    [ $# -eq 3 ] || { echo "Usage: ./shop.sh admin EMAIL PASSWORD"; exit 1; }
-            $DC exec api python -m app.cli create-admin "$2" "$3" ;;
-  psql)     $DC exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' ;;
-  redis)    $DC exec redis redis-cli ;;
-  shell)    $DC exec api bash ;;
+            $EXEC api python -m app.cli create-admin "$2" "$3" ;;
+  psql)     $EXEC db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' ;;
+  redis)    $EXEC redis redis-cli ;;
+  shell)    $EXEC api bash ;;
   nuke)     read -rp "Remove containers AND the database volume? [y/N] " a
             [ "$a" = "y" ] && $DC down -v ;;
   *) cat <<'EOF'
@@ -55,7 +63,8 @@ Usage: ./shop.sh <command>
   restart    restart the API and background workers
   logs [svc] follow logs (default: api)
   ps         container status
-  test       run tests
+  test [args]  run backend tests (args go to pytest, e.g. -k orders)
+  e2e  [args]  run browser tests against the running stack (traces: e2e/test-results)
   lint       lint code (ruff)
   fmt        auto-format code
   migrate    apply migrations
