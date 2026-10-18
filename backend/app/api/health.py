@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import engine
+from app.storage import StorageError, get_storage
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -16,7 +17,7 @@ async def liveness() -> dict:
 
 @router.get("/ready")
 async def readiness(response: Response) -> dict:
-    """Ready to accept traffic: checks the database and Redis."""
+    """Ready to accept traffic: checks the database, Redis and object storage."""
     checks: dict[str, str] = {}
 
     try:
@@ -32,6 +33,12 @@ async def readiness(response: Response) -> dict:
         checks["redis"] = "ok"
     except Exception as exc:  # noqa: BLE001
         checks["redis"] = f"error: {exc.__class__.__name__}"
+
+    try:
+        await get_storage().ping()
+        checks["storage"] = "ok"
+    except StorageError as exc:
+        checks["storage"] = f"error: {exc.__class__.__name__}"
 
     healthy = all(v == "ok" for v in checks.values())
     if not healthy:

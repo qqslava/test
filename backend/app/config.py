@@ -14,6 +14,21 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str
 
+    # Auth
+    jwt_secret: str
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_minutes: int = 15
+    refresh_token_ttl_days: int = 7
+
+    # Object storage (any S3-compatible backend)
+    s3_endpoint_url: str
+    s3_public_url: str  # base URL browsers use to fetch files
+    s3_access_key: str
+    s3_secret_key: str
+    s3_bucket: str = "shop-media"
+    s3_region: str = "us-east-1"
+    max_image_size_mb: int = 5
+
 
 @lru_cache
 def get_settings() -> Settings:

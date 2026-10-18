@@ -27,6 +27,17 @@ services:
       timeout: 3s
       retries: 10
 
+  s3:
+    # SeaweedFS: self-hosted S3-compatible storage (MinIO CE stopped shipping images in 2025)
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - s3data:/data
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    ports:
+      - "8333:8333"   # S3 API; images are served from here too
+
   api:
     build: ./backend
     restart: unless-stopped
@@ -36,6 +47,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      s3:
+        condition: service_started   # the API retries until storage is ready
     ports:
       - "8000:8000"
     volumes:
@@ -46,3 +59,4 @@ services:
 
 volumes:
   pgdata:
+  s3data:

@@ -6,6 +6,16 @@ cd "$(dirname "$0")"
 # First run: create .env from the example
 [ -f .env ] || { cp .env.example .env; echo "Created .env from .env.example"; }
 
+# New settings added to .env.example later are appended to an existing .env;
+# values you already have are never overwritten
+while IFS= read -r line; do
+  key="${line%%=*}"
+  if ! grep -q "^${key}=" .env; then
+    echo "$line" >> .env
+    echo "Added missing setting to .env: $key"
+  fi
+done < <(grep -E '^[A-Z_][A-Z0-9_]*=' .env.example)
+
 DC="docker compose"
 
 case "${1:-help}" in
@@ -28,6 +38,8 @@ case "${1:-help}" in
   migration)
             [ -n "${2:-}" ] || { echo "Provide a name: ./shop.sh migration \"add products\""; exit 1; }
             $DC exec api alembic revision --autogenerate -m "$2" ;;
+  admin)    [ $# -eq 3 ] || { echo "Usage: ./shop.sh admin EMAIL PASSWORD"; exit 1; }
+            $DC exec api python -m app.cli create-admin "$2" "$3" ;;
   psql)     $DC exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' ;;
   redis)    $DC exec redis redis-cli ;;
   shell)    $DC exec api bash ;;
@@ -46,6 +58,7 @@ Usage: ./shop.sh <command>
   fmt        auto-format code
   migrate    apply migrations
   migration  "name"  — autogenerate a new migration
+  admin      EMAIL PASSWORD — create an admin (or promote a user)
   psql       database console
   redis      Redis console
   shell      bash inside the API container
