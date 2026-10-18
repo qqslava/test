@@ -1,5 +1,14 @@
 name: shop
 
+# Shared settings for every container that runs our backend code
+x-backend: &backend
+  image: shop-backend
+  pull_policy: never   # built locally by the api service, never pulled from a registry
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - ./backend:/app   # dev: code changes are picked up live (api reloads; restart workers)
+
 services:
   db:
     image: postgres:16-alpine
@@ -38,25 +47,68 @@ services:
     ports:
       - "8333:8333"   # S3 API; images are served from here too
 
-  api:
-    build: ./backend
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
     restart: unless-stopped
-    env_file: .env
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    ports:
+      - "15672:15672"   # management UI: http://localhost:15672
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    # Fake SMTP server: catches every outgoing email and shows it in a web UI
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # web UI: http://localhost:8025
+
+  api:
+    <<: *backend
+    build: ./backend
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
       s3:
         condition: service_started   # the API retries until storage is ready
     ports:
       - "8000:8000"
-    volumes:
-      - ./backend:/app   # dev: code changes are picked up live
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
+  worker:
+    <<: *backend
+    depends_on:
+      api:
+        condition: service_started   # api applies migrations and builds the image
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DB_NULL_POOL: "true"   # see app/db.py
+    command: celery -A app.worker worker --loglevel=info --concurrency=2
+
+  beat:
+    <<: *backend
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    command: celery -A app.worker beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+
 volumes:
   pgdata:
   s3data:
+  rabbitmqdata:

@@ -5,8 +5,10 @@ from fastapi import FastAPI
 
 from app.api.auth import router as auth_router
 from app.api.auth import users_router
+from app.api.cart import router as cart_router
 from app.api.categories import router as categories_router
 from app.api.health import router as health_router
+from app.api.orders import router as orders_router
 from app.api.products import router as products_router
 from app.config import get_settings
 from app.db import engine
@@ -27,7 +29,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=f"{settings.app_name} API",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -36,3 +38,5 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(categories_router)
 app.include_router(products_router)
+app.include_router(cart_router)
+app.include_router(orders_router)

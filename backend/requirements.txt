@@ -10,3 +10,4 @@ pyjwt>=2.9
 pwdlib[argon2]>=0.2
 python-multipart>=0.0.9
 boto3>=1.35
+celery>=5.4

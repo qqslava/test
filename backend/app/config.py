@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     app_env: str = "dev"  # dev | test | prod
 
     database_url: str
+    db_null_pool: bool = False  # set for Celery workers, see app/db.py
     redis_url: str
 
     # Auth
@@ -28,6 +29,20 @@ class Settings(BaseSettings):
     s3_bucket: str = "shop-media"
     s3_region: str = "us-east-1"
     max_image_size_mb: int = 5
+
+    # Shop rules
+    cart_ttl_days: int = 30
+    cart_max_quantity: int = 99
+    order_payment_ttl_minutes: int = 30  # unpaid orders are cancelled after this
+
+    # Background jobs
+    celery_broker_url: str = "amqp://guest:guest@rabbitmq:5672//"
+
+    # Email: "smtp" (Mailpit locally), "console" (log only) or "memory" (tests)
+    email_backend: str = "console"
+    email_from: str = "shop <noreply@shop.local>"
+    smtp_host: str = "mailpit"
+    smtp_port: int = 1025
 
 
 @lru_cache

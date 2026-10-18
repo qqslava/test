@@ -26,9 +26,11 @@ case "${1:-help}" in
               sleep 2
             done
             curl -s http://localhost:8000/health/ready; echo
-            echo "Swagger: http://localhost:8000/docs" ;;
+            echo "Swagger:  http://localhost:8000/docs"
+            echo "Mail:     http://localhost:8025"
+            echo "RabbitMQ: http://localhost:15672 (credentials in .env)" ;;
   down)     $DC down ;;
-  restart)  $DC restart api ;;
+  restart)  $DC restart api worker beat ;;
   logs)     $DC logs -f "${2:-api}" ;;
   ps)       $DC ps ;;
   test)     $DC exec api pytest -v ;;
@@ -50,7 +52,7 @@ Usage: ./shop.sh <command>
 
   up         build and start everything (+ health check)
   down       stop
-  restart    restart the API
+  restart    restart the API and background workers
   logs [svc] follow logs (default: api)
   ps         container status
   test       run tests

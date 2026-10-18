@@ -3,6 +3,8 @@
 - Postgres: a separate `<db>_test` database, created and migrated once per session
 - Redis:    logical DB 15, flushed before each test
 - Storage:  a separate `<bucket>-test` bucket
+- Email:    captured in memory (app.email.OUTBOX)
+- Celery:   tasks run inline (eager mode), no broker needed
 """
 
 import asyncio
@@ -21,6 +23,7 @@ _redis_url = urlsplit(os.environ["REDIS_URL"])
 os.environ["REDIS_URL"] = urlunsplit(_redis_url._replace(path="/15"))
 
 os.environ["S3_BUCKET"] = f"{os.environ.get('S3_BUCKET', 'shop-media')}-test"
+os.environ["EMAIL_BACKEND"] = "memory"
 
 import asyncpg  # noqa: E402
 import pytest  # noqa: E402
@@ -33,6 +36,7 @@ from sqlalchemy import text  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db import SessionLocal, engine  # noqa: E402
+from app.email import OUTBOX  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Base, Role, User  # noqa: E402
 from app.storage import get_storage  # noqa: E402
@@ -67,6 +71,7 @@ async def _clean_state():
         await conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     async with Redis.from_url(get_settings().redis_url) as redis:
         await redis.flushdb()
+    OUTBOX.clear()
     yield
 
 
@@ -92,17 +97,25 @@ async def _login(client: AsyncClient, email: str) -> dict:
 
 
 @pytest.fixture
-async def customer_headers(client) -> dict:
-    await _make_user("customer@example.com", Role.CUSTOMER)
-    tokens = await _login(client, "customer@example.com")
-    return {"Authorization": f"Bearer {tokens['access_token']}"}
+def login_as(client):
+    """Factory: create a user and return auth headers for them."""
+
+    async def _login_as(email: str, role: Role = Role.CUSTOMER) -> dict:
+        await _make_user(email, role)
+        tokens = await _login(client, email)
+        return {"Authorization": f"Bearer {tokens['access_token']}"}
+
+    return _login_as
 
 
 @pytest.fixture
-async def admin_headers(client) -> dict:
-    await _make_user("admin@example.com", Role.ADMIN)
-    tokens = await _login(client, "admin@example.com")
-    return {"Authorization": f"Bearer {tokens['access_token']}"}
+async def customer_headers(login_as) -> dict:
+    return await login_as("customer@example.com")
+
+
+@pytest.fixture
+async def admin_headers(login_as) -> dict:
+    return await login_as("admin@example.com", Role.ADMIN)
 
 
 @pytest.fixture

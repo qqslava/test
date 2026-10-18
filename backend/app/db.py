@@ -7,11 +7,14 @@ from app.config import get_settings
 
 settings = get_settings()
 
-# Each test runs in its own event loop, so connection pooling is disabled in tests
+# A pooled connection is bound to the event loop that opened it. Tests (one loop per test)
+# and Celery tasks (one asyncio.run() per task) create many loops, so they don't pool.
+_no_pool = settings.app_env == "test" or settings.db_null_pool
+
 engine = create_async_engine(
     settings.database_url,
-    poolclass=NullPool if settings.app_env == "test" else None,
-    pool_pre_ping=settings.app_env != "test",
+    poolclass=NullPool if _no_pool else None,
+    pool_pre_ping=not _no_pool,
 )
 
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
