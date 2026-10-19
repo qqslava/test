@@ -25,7 +25,7 @@ def test_guest_can_find_a_product(page: Page, make_product):
 
     search(page, product["name"])
 
-    rows = page.get_by_test_id("product-row")
+    rows = page.get_by_test_id("product-card")
     expect(rows).to_have_count(1)
     expect(rows.first).to_have_attribute("data-slug", product["slug"])
     # data-amount is the raw API value; the visible text is locale-formatted ("1 500,00 грн")
@@ -76,6 +76,33 @@ def test_login_returns_to_the_page_you_came_from(page: Page, customer):
     expect(page.get_by_test_id("user-email")).to_have_text(customer["email"])
 
 
+def test_searching_right_after_registration_is_not_overridden(page: Page, make_product):
+    """Regression: the post-registration redirect used to land after the header already
+    showed the user as logged in, throwing them from search results back to the home page."""
+    product = make_product()
+    held = []  # hold the cart request so the redirect is guaranteed to be late
+    page.route("**/api/cart", lambda route: held.append(route))
+
+    page.goto("/#/register")
+    page.get_by_test_id("register-email").fill(f"{unique('race')}@example.com")
+    page.get_by_test_id("register-password").fill(PASSWORD)
+    page.get_by_test_id("register-submit").click()
+    expect(page.get_by_test_id("user-email")).to_be_visible()
+
+    search(page, product["name"])
+    expect(page).to_have_url(re.compile(r"#/search\?q="))
+
+    # Release the held request: the delayed redirect would fire now
+    for route in held:
+        route.continue_()
+    page.unroute("**/api/cart")
+    # The flash is shown right before the redirect decision, so it marks "redirect done"
+    expect(page.get_by_test_id("flash")).to_have_text("Акаунт створено.")
+
+    expect(page).to_have_url(re.compile(r"#/search\?q="))
+    expect(page.get_by_test_id("product-card")).to_have_count(1)
+
+
 # --- The main journey ---
 
 
@@ -94,7 +121,7 @@ def test_full_purchase_journey(page: Page, make_product):
 
     # Find and add to cart twice
     search(page, product["name"])
-    expect(page.get_by_test_id("product-row")).to_have_count(1)
+    expect(page.get_by_test_id("product-card")).to_have_count(1)
     page.get_by_test_id("product-name").click()
     expect(page.get_by_test_id("product-title")).to_have_text(product["name"])
     page.get_by_test_id("add-to-cart").click()

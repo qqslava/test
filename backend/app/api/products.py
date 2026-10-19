@@ -1,19 +1,27 @@
 import logging
+import re
 import uuid
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, UploadFile, status
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile, status
+from sqlalchemy import func, nulls_last, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import AdminUser, OptionalUser, SessionDep, StorageDep
 from app.config import get_settings
-from app.models import Category, Product, ProductImage
-from app.schemas.catalog import ProductCreate, ProductImageOut, ProductOut, ProductUpdate
+from app.models import Attribute, Brand, Category, Product, ProductImage
+from app.schemas.catalog import (
+    Facets,
+    ProductCreate,
+    ProductImageOut,
+    ProductOut,
+    ProductUpdate,
+)
 from app.schemas.common import Page
+from app.services import catalog
 from app.storage import StorageError
 
 log = logging.getLogger(__name__)
@@ -22,6 +30,7 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 SLUG_CONFLICT = "Product with this slug already exists"
 MAX_IMAGES_PER_PRODUCT = 10
+SPEC_PARAM = re.compile(r"^spec\.([a-z][a-z0-9_]{0,39})$")
 
 
 class SortBy(StrEnum):
@@ -29,6 +38,8 @@ class SortBy(StrEnum):
     PRICE_ASC = "price_asc"
     PRICE_DESC = "price_desc"
     NAME = "name"
+    RATING = "rating"
+    DISCOUNT = "discount"
 
 
 SORTING = {
@@ -36,11 +47,22 @@ SORTING = {
     SortBy.PRICE_ASC: (Product.price.asc(), Product.id.asc()),
     SortBy.PRICE_DESC: (Product.price.desc(), Product.id.desc()),
     SortBy.NAME: (Product.name.asc(), Product.id.asc()),
+    SortBy.RATING: (
+        Product.rating_avg.desc(),
+        Product.rating_count.desc(),
+        Product.id.desc(),
+    ),
+    # Biggest relative discount first; full-price products go last
+    SortBy.DISCOUNT: (nulls_last((Product.price / Product.old_price).asc()), Product.id.desc()),
 }
 
 
 def _with_relations(stmt):
-    return stmt.options(selectinload(Product.category), selectinload(Product.images))
+    return stmt.options(
+        selectinload(Product.category),
+        selectinload(Product.brand),
+        selectinload(Product.images),
+    )
 
 
 async def _load(session: SessionDep, product_id: int) -> Product:
@@ -50,13 +72,69 @@ async def _load(session: SessionDep, product_id: int) -> Product:
     return product
 
 
-async def _ensure_category(session: SessionDep, category_id: int) -> None:
-    if await session.get(Category, category_id) is None:
+async def _validate_refs(session: SessionDep, data: dict) -> None:
+    """Check foreign keys and spec codes up front, for clear 422s instead of DB errors."""
+    if "category_id" in data and await session.get(Category, data["category_id"]) is None:
         raise HTTPException(422, "Category does not exist")
+    if data.get("brand_id") is not None and await session.get(Brand, data["brand_id"]) is None:
+        raise HTTPException(422, "Brand does not exist")
+    if data.get("specs"):
+        known = set(
+            await session.scalars(select(Attribute.code).where(Attribute.code.in_(data["specs"])))
+        )
+        unknown = sorted(set(data["specs"]) - known)
+        if unknown:
+            raise HTTPException(422, f"Unknown attributes: {', '.join(unknown)}")
 
 
-def _escape_like(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+# --- Filters shared by the list and facets endpoints ---
+
+
+async def product_filters(
+    request: Request,
+    session: SessionDep,
+    user: OptionalUser,
+    q: Annotated[
+        str | None, Query(max_length=100, description="Search in name, description, brand")
+    ] = None,
+    category: Annotated[
+        str | None, Query(description="Category slug; includes its subcategories")
+    ] = None,
+    brand: Annotated[list[str], Query(description="Brand slugs, repeat for several")] = [],  # noqa: B006
+    min_price: Annotated[Decimal | None, Query(ge=0)] = None,
+    max_price: Annotated[Decimal | None, Query(ge=0)] = None,
+    in_stock: bool | None = None,
+    on_sale: bool = False,
+) -> catalog.ProductFilters | None:
+    """Builds filters from the query string. Characteristics are filtered with
+    `spec.<code>=<value>` params, repeatable: ?spec.ram_gb=16&spec.ram_gb=32.
+    Returns None when the category doesn't exist (the result is simply empty)."""
+    specs: dict[str, list[str]] = {}
+    for key, value in request.query_params.multi_items():
+        match = SPEC_PARAM.match(key)
+        if match:
+            specs.setdefault(match.group(1), []).append(value)
+
+    category_id = None
+    if category:
+        category_id = await session.scalar(select(Category.id).where(Category.slug == category))
+        if category_id is None:
+            return None
+
+    return catalog.ProductFilters(
+        q=q,
+        category_id=category_id,
+        brands=brand,
+        specs=specs,
+        min_price=min_price,
+        max_price=max_price,
+        in_stock=in_stock,
+        on_sale=on_sale,
+        include_inactive=bool(user and user.is_admin),
+    )
+
+
+FiltersDep = Annotated[catalog.ProductFilters | None, Depends(product_filters)]
 
 
 # --- Read ---
@@ -65,49 +143,32 @@ def _escape_like(value: str) -> str:
 @router.get("", response_model=Page[ProductOut])
 async def list_products(
     session: SessionDep,
-    user: OptionalUser,
-    q: Annotated[
-        str | None, Query(max_length=100, description="Search in name/description")
-    ] = None,
-    category: Annotated[str | None, Query(description="Category slug")] = None,
-    min_price: Annotated[Decimal | None, Query(ge=0)] = None,
-    max_price: Annotated[Decimal | None, Query(ge=0)] = None,
-    in_stock: bool | None = None,
+    filters: FiltersDep,
     sort: SortBy = SortBy.NEWEST,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict:
-    filters = []
-    if not (user and user.is_admin):
-        filters.append(Product.is_active.is_(True))
-    if q:
-        pattern = f"%{_escape_like(q.strip())}%"
-        filters.append(
-            or_(
-                Product.name.ilike(pattern, escape="\\"),
-                Product.description.ilike(pattern, escape="\\"),
-            )
-        )
-    if category:
-        filters.append(Product.category.has(Category.slug == category))
-    if min_price is not None:
-        filters.append(Product.price >= min_price)
-    if max_price is not None:
-        filters.append(Product.price <= max_price)
-    if in_stock is True:
-        filters.append(Product.stock > 0)
-    elif in_stock is False:
-        filters.append(Product.stock == 0)
-
-    total = await session.scalar(select(func.count()).select_from(Product).where(*filters))
+    if filters is None:
+        return {"items": [], "total": 0, "limit": limit, "offset": offset}
+    conditions = filters.conditions()
+    total = await session.scalar(select(func.count()).select_from(Product).where(*conditions))
     items = await session.scalars(
         _with_relations(select(Product))
-        .where(*filters)
+        .where(*conditions)
         .order_by(*SORTING[sort])
         .limit(limit)
         .offset(offset)
     )
     return {"items": list(items), "total": total or 0, "limit": limit, "offset": offset}
+
+
+@router.get("/facets", response_model=Facets)
+async def product_facets(session: SessionDep, filters: FiltersDep) -> Facets:
+    """Filter sidebar data for the same query: brands, characteristics and price range,
+    each with the number of products you'd get by picking that value."""
+    if filters is None:
+        return Facets(total=0, brands=[], specs=[], price={"min": None, "max": None}, on_sale=0)
+    return await catalog.facets(session, filters)
 
 
 @router.get("/{slug}", response_model=ProductOut)
@@ -124,8 +185,9 @@ async def get_product(slug: str, session: SessionDep, user: OptionalUser) -> Pro
 
 @router.post("", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
 async def create_product(body: ProductCreate, session: SessionDep, _: AdminUser) -> Product:
-    await _ensure_category(session, body.category_id)
-    product = Product(**body.model_dump())
+    data = body.model_dump()
+    await _validate_refs(session, data)
+    product = Product(**data)
     session.add(product)
     try:
         await session.commit()
@@ -141,8 +203,14 @@ async def update_product(
 ) -> Product:
     product = await _load(session, product_id)
     changes = body.changes()
-    if "category_id" in changes:
-        await _ensure_category(session, changes["category_id"])
+    await _validate_refs(session, changes)
+
+    # The "was" price must stay above the price, whichever of the two changes
+    price = changes.get("price", product.price)
+    old_price = changes.get("old_price", product.old_price)
+    if old_price is not None and old_price <= price:
+        raise HTTPException(422, "old_price must be greater than price")
+
     for field, value in changes.items():
         setattr(product, field, value)
     try:

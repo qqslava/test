@@ -3,24 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Залізо — ноутбуки та комплектуючі</title>
+  <title>Залізо — техніка без зайвого</title>
+  <meta name="description" content="Ноутбуки, монітори, смартфони, аудіо та комплектуючі з доставкою Новою Поштою.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <a class="skip" href="#view">До вмісту</a>
+
   <header class="topbar">
-    <a href="#/" class="wordmark" data-testid="nav-catalog">Залізо</a>
-    <nav class="topnav" aria-label="Головне меню">
-      <a href="#/orders" data-testid="nav-orders" hidden>Мої замовлення</a>
-      <a href="#/cart" class="cart-link" data-testid="nav-cart">
-        Кошик <span class="cart-count" data-testid="cart-count">0</span>
+    <div class="topbar-inner">
+      <a href="#/" class="wordmark" data-testid="nav-catalog" aria-label="Залізо — на головну">
+        <span class="wordmark-mark" aria-hidden="true"></span>Залізо
       </a>
-      <span class="user" data-testid="user-email" hidden></span>
-      <a href="#/login" data-testid="nav-login">Увійти</a>
-      <button type="button" class="link-button" data-testid="nav-logout" hidden>Вийти</button>
-    </nav>
+
+      <button type="button" class="btn-catalog" data-testid="catalog-button" aria-expanded="false" aria-controls="catalog-menu" data-icon="grid">
+        <span>Каталог</span>
+      </button>
+
+      <form class="search" role="search" data-testid="search-form">
+        <input type="search" name="q" placeholder="Я шукаю…" aria-label="Пошук товарів" data-testid="search-input" autocomplete="off">
+        <button type="submit" class="search-btn" data-testid="search-submit" data-icon="search" aria-label="Знайти"></button>
+      </form>
+
+      <nav class="topnav" aria-label="Акаунт">
+        <a href="#/orders" class="nav-item" data-testid="nav-orders" data-icon="orders" hidden><span>Замовлення</span></a>
+        <a href="#/login" class="nav-item" data-testid="nav-login" data-icon="user"><span>Увійти</span></a>
+        <span class="user" data-testid="user-email" hidden></span>
+        <button type="button" class="nav-item link-button" data-testid="nav-logout" data-icon="logout" hidden><span>Вийти</span></button>
+        <a href="#/cart" class="nav-item cart-link" data-testid="nav-cart" data-icon="cart">
+          <span>Кошик</span><span class="cart-count" data-testid="cart-count" data-empty="true">0</span>
+        </a>
+      </nav>
+    </div>
+    <div class="mega" id="catalog-menu" data-testid="catalog-menu" hidden></div>
   </header>
 
   <div class="flash" data-testid="flash" role="status" aria-live="polite" hidden></div>
@@ -28,9 +46,23 @@
   <main id="view" tabindex="-1"></main>
 
   <footer class="footer">
-    Навчальний магазин. Справжні гроші тут не списуються.
+    <div class="footer-inner">
+      <div>
+        <span class="wordmark wordmark-footer"><span class="wordmark-mark" aria-hidden="true"></span>Залізо</span>
+        <p>Невеликий магазин техніки. Продаємо те, чим користуємось самі.</p>
+      </div>
+      <div>
+        <h3>Покупцям</h3>
+        <p>Доставка Новою Поштою 1–2 дні<br>Гарантія від 12 місяців<br>Повернення протягом 14 днів</p>
+      </div>
+      <div>
+        <h3>Звʼязок</h3>
+        <p>Пн–Нд, 9:00–21:00<br>hello@zalizo.shop</p>
+      </div>
+    </div>
+    <p class="footer-note">Навчальний проєкт. Справжні гроші тут не списуються.</p>
   </footer>
 
-  <script src="/app.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

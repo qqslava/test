@@ -50,6 +50,7 @@ case "${1:-help}" in
             $EXEC api alembic revision --autogenerate -m "$2" ;;
   admin)    [ $# -eq 3 ] || { echo "Usage: ./shop.sh admin EMAIL PASSWORD"; exit 1; }
             $EXEC api python -m app.cli create-admin "$2" "$3" ;;
+  seed)     $EXEC api python -m app.cli seed-demo ;;
   psql)     $EXEC db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' ;;
   redis)    $EXEC redis redis-cli ;;
   shell)    $EXEC api bash ;;
@@ -70,6 +71,7 @@ Usage: ./shop.sh <command>
   migrate    apply migrations
   migration  "name"  — autogenerate a new migration
   admin      EMAIL PASSWORD — create an admin (or promote a user)
+  seed       fill the shop with a demo catalog (safe to re-run)
   psql       database console
   redis      Redis console
   shell      bash inside the API container

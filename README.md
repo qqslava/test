@@ -8,8 +8,11 @@ S3-compatible storage + Celery/RabbitMQ, all in Docker.
 ```bash
 ./scripts/install-docker.sh                 # once; then log out and back in
 ./shop.sh up                                # build and start everything
-./shop.sh admin admin@example.com S3cret!pw # create the first admin
+./shop.sh admin admin@example.com 'S3cret!pw' # create the first admin
+./shop.sh seed                              # optional: demo catalog with pictures and reviews
 ```
+
+**How everything works and how to add features: [docs/GUIDE.md](docs/GUIDE.md).**
 
 - Storefront: http://localhost:8080
 - API: http://localhost:8000
@@ -45,11 +48,17 @@ Cloudflare R2 or anything else, change the `S3_*` settings in `.env`.
 |---|---|---|
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | public |
 | Users | `GET /users/me` | logged in |
-| Categories | `GET /categories`, `GET /categories/{slug}` | public |
+| Categories | `GET /categories`, `GET /categories/tree`, `GET /categories/{slug}` (breadcrumbs, children) | public |
 | | `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
-| Products | `GET /products` (search, filters, sorting, pagination), `GET /products/{slug}` | public |
+| Brands, attributes | `GET /brands`, `GET /attributes` | public |
+| | `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
+| Products | `GET /products` (search, category subtree, brand/spec/price filters, sorting, pagination) | public |
+| | `GET /products/facets` (filter sidebar with counts), `GET /products/{slug}` | public |
 | | `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
 | Images | `POST /products/{id}/images`, `DELETE /products/{id}/images/{image_id}` | admin |
+| Reviews | `GET /products/{slug}/reviews` | public |
+| | `PUT`, `DELETE /products/{slug}/reviews/mine` | logged in |
+| | `DELETE /reviews/{id}` (moderation) | admin |
 | Cart | `GET /cart`, `PUT /cart/items/{product_id}`, `DELETE /cart/items/{product_id}`, `DELETE /cart` | logged in |
 | Orders | `POST /orders` (checkout), `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel` | logged in |
 | | `GET /orders?all_users=true`, `PATCH /orders/{id}/status` | admin |
@@ -100,7 +109,7 @@ checkout is blocked until they're fixed.
 ## Project layout
 
 ```
-docker-compose.yml        # db, redis, s3, api
+docker-compose.yml        # all services
 .env.example              # settings template (.env is created and kept in sync automatically)
 shop.sh                   # docker compose wrapper
 infra/seaweedfs/s3.json   # storage credentials and anonymous read access
@@ -113,23 +122,30 @@ backend/
     email.py              # email backends: smtp / console / memory
     worker.py             # Celery app + beat schedule
     tasks.py              # background tasks
-    cli.py                # management commands (create-admin)
+    cli.py                # management commands (create-admin, seed-demo)
+    demo/                 # demo catalog and generated product pictures
     core/                 # security (hashing, JWT), redis
-    services/             # business logic: cart, orders
-    api/                  # routers: health, auth, categories, products, cart, orders
+    services/             # business logic: catalog filters/facets, cart, orders, reviews
+    api/                  # routers: health, auth, categories, brands, attributes,
+                          #          products, reviews, cart, orders
     models/               # ORM models
     schemas/              # request/response models
   alembic/                # migrations
   tests/                  # pytest integration tests
-frontend/                 # storefront (index.html, app.js, styles.css)
+frontend/                 # storefront: index.html, styles.css, js/ (app, api, views/)
 e2e/                      # Playwright tests + their Dockerfile
 infra/nginx/              # nginx config for the storefront
 .github/workflows/        # CI
+docs/GUIDE.md             # how everything works + recipes for adding features
 ```
 
 ## Storefront
 
-A small single-page app in plain JavaScript (`frontend/`), no framework and no build step.
+Home page with deals and top-rated products, a catalog mega-menu, category pages with
+subcategory tiles and a filter sidebar, search, product pages with gallery, characteristics
+and reviews, cart and checkout, order history. Works on phones too.
+
+A single-page app in plain JavaScript modules (`frontend/js/`), no framework and no build step.
 nginx serves it and proxies `/api` to FastAPI, so UI and API share one origin (no CORS).
 UI copy is Ukrainian; API error messages are English and translated in the UI.
 
@@ -183,6 +199,8 @@ artifact.
 - [x] Stage 2 — users (JWT), catalog, product images in S3 storage
 - [x] Stage 3 — cart, orders with stock reservation, Celery + RabbitMQ, emails
 - [x] Stage 4 — storefront UI, Playwright e2e tests, CI on GitHub Actions
+- [x] Catalog 2.0 — category tree, brands, characteristics, faceted filters, discounts,
+      reviews and ratings, storefront redesign, demo data
 - [ ] Stage 5 — payments in test mode
 - [ ] Stage 6 — deploy: VPS, nginx, SSL, Cloudflare, monitoring
 - [ ] Stage 7 — extract payments and notifications into separate services

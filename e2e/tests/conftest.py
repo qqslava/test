@@ -98,34 +98,90 @@ def admin() -> Api:
     return Api(login_tokens(ADMIN_EMAIL, ADMIN_PASSWORD)["access_token"])
 
 
-@pytest.fixture
-def make_product(admin: Api) -> Iterator[Callable[..., dict]]:
-    """Factory for a product in its own fresh category. Removed after the test."""
-    created: list[tuple[int, int]] = []
+class CatalogFactory:
+    """Creates uniquely named catalog data through the API and removes it afterwards,
+    in dependency order: products, then categories (children first), brands, attributes."""
 
-    def _make(name: str | None = None, price: str = "1500.00", stock: int = 5) -> dict:
+    def __init__(self, admin: Api):
+        self.admin = admin
+        self.products: list[int] = []
+        self.categories: list[int] = []
+        self.brands: list[int] = []
+        self.attributes: list[int] = []
+
+    def category(self, name: str | None = None, parent_id: int | None = None, icon: str = "box"):
         tag = unique("e2e")
-        category = admin.post("/categories", expected=201, json={"name": f"E2E {tag}", "slug": tag})
-        product = admin.post(
+        category = self.admin.post(
+            "/categories",
+            expected=201,
+            json={"name": name or f"E2E {tag}", "slug": tag, "parent_id": parent_id, "icon": icon},
+        )
+        self.categories.append(category["id"])
+        return category
+
+    def brand(self, name: str | None = None):
+        tag = unique("e2e-brand")
+        brand = self.admin.post("/brands", expected=201, json={"name": name or tag, "slug": tag})
+        self.brands.append(brand["id"])
+        return brand
+
+    def attribute(self, name: str, unit: str | None = None):
+        code = unique("e2e").replace("-", "_")
+        attribute = self.admin.post(
+            "/attributes", expected=201, json={"code": code, "name": name, "unit": unit}
+        )
+        self.attributes.append(attribute["id"])
+        return attribute
+
+    def product(
+        self,
+        name: str | None = None,
+        price: str = "1500.00",
+        stock: int = 5,
+        category_id: int | None = None,
+        **extra,
+    ) -> dict:
+        tag = unique("e2e")
+        if category_id is None:
+            category_id = self.category()["id"]
+        product = self.admin.post(
             "/products",
             expected=201,
             json={
-                "category_id": category["id"],
+                "category_id": category_id,
                 "name": name or f"Ноутбук {tag}",
                 "slug": tag,
                 "description": "Тестовий товар для e2e",
                 "price": price,
                 "stock": stock,
+                **extra,
             },
         )
-        created.append((product["id"], category["id"]))
+        self.products.append(product["id"])
         return product
 
-    yield _make
+    def cleanup(self) -> None:
+        for product_id in self.products:
+            self.admin.http.delete(f"/products/{product_id}")
+        for category_id in reversed(self.categories):  # children were created after parents
+            self.admin.http.delete(f"/categories/{category_id}")
+        for brand_id in self.brands:
+            self.admin.http.delete(f"/brands/{brand_id}")
+        for attribute_id in self.attributes:
+            self.admin.http.delete(f"/attributes/{attribute_id}")
 
-    for product_id, category_id in created:
-        admin.http.delete(f"/products/{product_id}")
-        admin.http.delete(f"/categories/{category_id}")
+
+@pytest.fixture
+def catalog(admin: Api) -> Iterator[CatalogFactory]:
+    factory = CatalogFactory(admin)
+    yield factory
+    factory.cleanup()
+
+
+@pytest.fixture
+def make_product(catalog: CatalogFactory) -> Callable[..., dict]:
+    """Shortcut: a product in its own fresh category."""
+    return catalog.product
 
 
 @pytest.fixture

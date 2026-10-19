@@ -7,7 +7,7 @@ async def test_create_product(make_product, category):
     product = await make_product()
     assert product["slug"] == "thinkpad-x1"
     assert Decimal(product["price"]) == Decimal("1499.99")
-    assert product["category"] == category
+    assert product["category"] == {k: category[k] for k in ("id", "name", "slug")}
     assert product["images"] == []
 
 

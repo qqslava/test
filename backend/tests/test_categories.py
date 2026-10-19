@@ -47,7 +47,8 @@ async def test_update_category(client, admin_headers, category):
         f"/categories/{category['id']}", json={"name": "Notebooks"}, headers=admin_headers
     )
     assert resp.status_code == 200
-    assert resp.json() == {"id": category["id"], "name": "Notebooks", "slug": "laptops"}
+    body = resp.json()
+    assert (body["id"], body["name"], body["slug"]) == (category["id"], "Notebooks", "laptops")
 
 
 async def test_update_with_explicit_null_rejected(client, admin_headers, category):
