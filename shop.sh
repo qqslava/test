@@ -42,6 +42,19 @@ case "${1:-help}" in
             set -a; . ./.env; set +a
             $EXEC api python -m app.cli create-admin "$E2E_ADMIN_EMAIL" "$E2E_ADMIN_PASSWORD"
             HOST_UID=$(id -u) HOST_GID=$(id -g) $DC --profile e2e run --rm --build e2e pytest "$@" ;;
+  postman)  shift
+            # The Postman collection, run headless by Newman in a container (nothing to install).
+            # --network host: the collection talks to localhost:8000/8025 like the Postman app does
+            # shellcheck disable=SC1091
+            set -a; . ./.env; set +a
+            $EXEC api python -m app.cli create-admin "$E2E_ADMIN_EMAIL" "$E2E_ADMIN_PASSWORD"
+            mkdir -p postman/results
+            docker run --rm --network host -u "$(id -u):$(id -g)" \
+              -v "$PWD/postman:/etc/newman" -w /etc/newman \
+              postman/newman:6.1.3-alpine run shop.postman_collection.json \
+              -e local.postman_environment.json --working-dir /etc/newman \
+              --env-var "adminEmail=$E2E_ADMIN_EMAIL" --env-var "adminPassword=$E2E_ADMIN_PASSWORD" \
+              --reporters cli,junit --reporter-junit-export results/newman.xml "$@" ;;
   lint)     $EXEC api ruff check --no-cache . && $EXEC api ruff format --no-cache --check . ;;
   fmt)      $EXEC api ruff check --no-cache --fix . && $EXEC api ruff format --no-cache . ;;
   migrate)  $EXEC api alembic upgrade head ;;
@@ -66,6 +79,7 @@ Usage: ./shop.sh <command>
   ps         container status
   test [args]  run backend tests (args go to pytest, e.g. -k orders)
   e2e  [args]  run browser tests against the running stack (traces: e2e/test-results)
+  postman [args] run the Postman collection with Newman (report: postman/results)
   lint       lint code (ruff)
   fmt        auto-format code
   migrate    apply migrations

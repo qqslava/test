@@ -211,7 +211,11 @@ async def create_product(body: ProductCreate, session: SessionDep, _: AdminUser)
     except IntegrityError:
         await session.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, SLUG_CONFLICT) from None
-    return await _load(session, product.id)
+    # Re-read from the database: the in-memory object still holds the request's values
+    # ("10", "12.5"), the column holds the normalized ones ("10.00", "12.50")
+    product_id = product.id  # read before expiring: an expired attribute would lazy-load
+    session.expire_all()
+    return await _load(session, product_id)
 
 
 @router.patch("/{product_id}", response_model=ProductOut)

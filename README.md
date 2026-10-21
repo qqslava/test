@@ -138,6 +138,7 @@ backend/
   tests/                  # pytest integration tests
 frontend/                 # storefront + admin: index.html, styles.css, js/ (views/, admin/)
 e2e/                      # Playwright tests + their Dockerfile
+postman/                  # Postman collection + environment + fixtures (run: ./shop.sh postman)
 infra/nginx/              # nginx config for the storefront
 .github/workflows/        # CI
 docs/GUIDE.md             # how everything works + recipes for adding features
@@ -168,7 +169,15 @@ or number formatting changes.
 ```bash
 ./shop.sh test    # integration tests (API + DB + Redis + storage)
 ./shop.sh e2e     # browser tests against the running stack
+./shop.sh postman # Postman collection via Newman: 313 API requests, ~1700 assertions
 ```
+
+### Postman collection
+
+`postman/` holds a full API test suite you can open in the Postman app or run headless:
+auth edge cases and forged JWTs, validation boundaries, permissions for every role, filters
+and facets, the order state machine with stock checks, emails in Mailpit, admin endpoints,
+CSV, security probes. It creates its own data and cleans up. See [postman/README.md](postman/README.md).
 
 ### Browser (e2e) tests
 
@@ -193,8 +202,8 @@ so tests need neither the broker nor the worker.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull
 requests: it starts the full stack with the same compose file, then runs lint, integration
-tests and e2e tests. On failure it prints service logs and uploads Playwright traces as an
-artifact.
+tests, e2e tests and the Postman collection. On failure it prints service logs and uploads
+Playwright traces and the Newman JUnit report as an artifact.
 
 ## Schema change workflow
 

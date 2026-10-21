@@ -1,0 +1,5 @@
+slug,name,category,price
+pm-postman-fixture-ok,Fixture,pm-postman-no-such-category,10
+pm-postman-price,Fixture,,abc
+pm-postman-dup,Dup,,10
+pm-postman-dup,Dup again,,10

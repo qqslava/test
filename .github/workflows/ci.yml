@@ -36,15 +36,20 @@ jobs:
       - name: E2E tests
         run: ./shop.sh e2e
 
+      - name: API tests (Postman collection via Newman)
+        run: ./shop.sh postman
+
       - name: Show service logs
         if: failure()
         run: docker compose logs --no-color --tail 200
 
-      - name: Upload Playwright traces
+      - name: Upload test reports (Playwright traces, Newman JUnit)
         if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: playwright-traces
-          path: e2e/test-results/
+          name: test-reports
+          path: |
+            e2e/test-results/
+            postman/results/
           if-no-files-found: ignore
           retention-days: 7

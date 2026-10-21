@@ -25,7 +25,7 @@ async def build_cart_view(session: SessionDep, cart: Cart) -> CartOut:
     }
 
     lines: list[CartLine] = []
-    total = Decimal("0")
+    total = Decimal("0.00")  # money always has two decimals, even when it's zero
     for product_id, quantity in sorted(items.items()):
         product = products.get(product_id)
         if product is None or not product.is_active:
@@ -34,7 +34,7 @@ async def build_cart_view(session: SessionDep, cart: Cart) -> CartOut:
                     product=None,
                     product_id=product_id,
                     quantity=quantity,
-                    line_total=Decimal("0"),
+                    line_total=Decimal("0.00"),
                     issue="unavailable",
                 )
             )

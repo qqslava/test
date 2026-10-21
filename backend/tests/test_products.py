@@ -233,3 +233,17 @@ async def test_max_stock_filter(client, make_product):
     await make_product(slug="many", stock=50)
     resp = await client.get("/products", params={"max_stock": 5, "sort": "name"})
     assert sorted(p["slug"] for p in resp.json()["items"]) == ["few", "none"]
+
+
+async def test_money_has_the_same_format_on_create_and_read(client, make_product):
+    """Regression: POST used to echo the request values ("10", "12.5") while GET returned
+    the stored ones ("10.00", "12.50"), so clients comparing strings saw two formats."""
+    created = await make_product(slug="fmt", price=10, old_price="12.5")
+    fetched = (await client.get("/products/fmt")).json()
+    for field in ("price", "old_price", "rating_avg"):
+        assert created[field] == fetched[field], field
+    assert (created["price"], created["old_price"], created["rating_avg"]) == (
+        "10.00",
+        "12.50",
+        "0.00",
+    )

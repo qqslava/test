@@ -417,13 +417,14 @@ To list every id in the code: `grep -rhoE 'data-testid="[a-z0-9-]+' frontend | s
 |---|---|---|
 | Backend integration | `./shop.sh test` | every endpoint, permissions, validation, concurrency, migrations — against real Postgres/Redis/S3 |
 | Browser e2e | `./shop.sh e2e` | user journeys in Chromium through nginx, including the email arriving in Mailpit |
+| API (Postman) | `./shop.sh postman` | the Postman collection in `postman/` run by Newman: every endpoint as a black box, roles, boundaries, security probes — see `postman/README.md` |
 | Lint | `./shop.sh lint` | ruff (style + common bugs) |
 
 Backend tests use a separate `<db>_test` database, Redis DB 15 and a `-test` bucket; state is
 wiped before each test. E2E tests create uniquely named data through the API and delete it
 afterwards, so they can run against your dev shop. CI runs all three on every push.
 
-Run a subset: `./shop.sh test -k reviews`, `./shop.sh e2e -k catalog`.
+Run a subset: `./shop.sh test -k reviews`, `./shop.sh e2e -k catalog`, `./shop.sh postman --folder "08 Orders"`.
 
 ---
 

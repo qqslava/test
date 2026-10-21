@@ -16,7 +16,7 @@ async def test_cart_requires_auth(client):
 async def test_empty_cart(client, customer_headers):
     resp = await client.get("/cart", headers=customer_headers)
     assert resp.status_code == 200
-    assert resp.json() == {"items": [], "total": "0", "items_count": 0, "can_checkout": False}
+    assert resp.json() == {"items": [], "total": "0.00", "items_count": 0, "can_checkout": False}
 
 
 async def test_add_item_and_totals(client, customer_headers, make_product):
@@ -111,3 +111,7 @@ async def test_carts_are_per_user(client, login_as, make_product):
     bob = await login_as("bob@example.com")
     await put_item(client, alice, product["id"], 1)
     assert (await client.get("/cart", headers=bob)).json()["items"] == []
+
+
+async def test_empty_cart_total_has_two_decimals(client, customer_headers):
+    assert (await client.get("/cart", headers=customer_headers)).json()["total"] == "0.00"
