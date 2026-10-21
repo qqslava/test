@@ -43,3 +43,15 @@ async def test_seeded_data_is_consistent(client, monkeypatch):
     product = (await client.get("/products/rog-strix-g16")).json()
     assert len(product["images"]) == 2
     assert product["discount_percent"] == 8
+
+
+async def test_seed_creates_order_history_without_pending(client, admin_headers, monkeypatch):
+    monkeypatch.setattr(seed, "render", lambda *a, **kw: b"\xff\xd8\xff fake jpeg")
+    first = await run_seed()
+    assert first["orders"] > 0
+    assert (await run_seed())["orders"] == 0  # idempotent
+
+    stats = (await client.get("/admin/stats", headers=admin_headers)).json()
+    assert stats["orders"]["by_status"]["pending"] == 0  # would expire right after seeding
+    assert sum(d["orders"] for d in stats["orders"]["by_day"]) == first["orders"]
+    assert float(stats["orders"]["revenue_30d"]) > 0

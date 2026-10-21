@@ -18,6 +18,12 @@ function specRows(product, attributes, limit = Infinity) {
     }).join("");
 }
 
+// Plain-text description: a blank line starts a new paragraph, a newline is a line break
+function paragraphs(text) {
+  return String(text ?? "").trim().split(/\n\s*\n/).filter(Boolean)
+    .map((part) => `<p>${esc(part.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
 function reviewItem(r) {
   return `
     <li class="review" data-testid="review" data-review-id="${r.id}" data-rating="${r.rating}" data-mine="${r.is_mine}">
@@ -161,7 +167,7 @@ export async function viewProduct(view, slug, params) {
           <a role="tab" href="#/product/${esc(p.slug)}?tab=${id}" aria-selected="${tab === id}" data-testid="tab-${id}">${label}</a>`).join("")}
       </div>
       <div class="tab-panel" data-testid="tab-panel">
-        ${tab === "about" ? `<div class="prose"><p>${esc(p.description) || "Опис скоро з'явиться."}</p></div>` : ""}
+        ${tab === "about" ? `<div class="prose" data-testid="product-description">${paragraphs(p.description) || "<p>Опис скоро з'явиться.</p>"}</div>` : ""}
         ${tab === "specs" ? `<table class="specs" data-testid="specs">${specRows(p, meta.attributes) || '<tr><td>Характеристики ще не заповнені.</td></tr>'}</table>` : ""}
         ${tab === "reviews" ? `<div data-slot="reviews"></div>` : ""}
       </div>

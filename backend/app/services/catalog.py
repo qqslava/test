@@ -103,20 +103,24 @@ class ProductFilters:
     min_price: Decimal | None = None
     max_price: Decimal | None = None
     in_stock: bool | None = None
+    max_stock: int | None = None
     on_sale: bool = False
-    include_inactive: bool = False
+    visibility: str = "active"  # active | hidden | all
 
     def conditions(self, exclude: str | None = None) -> list:
         """SQL conditions for these filters. `exclude` skips one filter: "brand",
         "price", "on_sale" or "spec:<code>" — that's how facets ignore their own filter."""
         conds = []
-        if not self.include_inactive:
+        if self.visibility == "active":
             conds.append(Product.is_active.is_(True))
+        elif self.visibility == "hidden":
+            conds.append(Product.is_active.is_(False))
         if self.q:
             pattern = f"%{_escape_like(self.q.strip())}%"
             conds.append(
                 or_(
                     Product.name.ilike(pattern, escape="\\"),
+                    Product.slug.ilike(pattern, escape="\\"),
                     Product.description.ilike(pattern, escape="\\"),
                     Product.brand.has(Brand.name.ilike(pattern, escape="\\")),
                 )
@@ -137,6 +141,8 @@ class ProductFilters:
             conds.append(Product.stock > 0)
         elif self.in_stock is False:
             conds.append(Product.stock == 0)
+        if self.max_stock is not None:
+            conds.append(Product.stock <= self.max_stock)
         if self.on_sale and exclude != "on_sale":
             conds.append(Product.old_price.is_not(None))
         return conds

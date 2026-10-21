@@ -17,6 +17,7 @@ export async function refreshHeader() {
   $("nav-login").hidden = Boolean(me);
   $("nav-logout").hidden = !me;
   $("nav-orders").hidden = !me;
+  $("nav-admin").hidden = !me?.role || me.role !== "admin";
   $("user-email").hidden = !me;
   $("user-email").textContent = me ? me.email : "";
   await refreshCartCount();
@@ -75,6 +76,13 @@ export async function addToCart(productId, quantity = 1) {
 
 // Category tree and attribute names change rarely: load once, share everywhere
 let catalogMeta = null;
+
+// The admin panel calls this after changing categories or characteristics
+export function invalidateCatalogMeta() {
+  catalogMeta = null;
+}
+
+export const isAdmin = () => session.me?.role === "admin";
 
 export async function getCatalogMeta() {
   catalogMeta ??= Promise.all([api("/categories/tree"), api("/attributes")]).then(([tree, attributes]) => {

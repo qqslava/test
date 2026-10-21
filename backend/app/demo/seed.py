@@ -6,6 +6,7 @@ so running it twice is safe and won't duplicate anything.
 
 import random
 import uuid
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -14,7 +15,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import hash_password
 from app.demo import data
 from app.demo.images import render
-from app.models import Attribute, Brand, Category, Product, ProductImage, Review, User
+from app.models import (
+    Attribute,
+    Brand,
+    Category,
+    Order,
+    OrderItem,
+    OrderStatus,
+    Product,
+    ProductImage,
+    Review,
+    User,
+)
 from app.services.reviews import recalculate_rating
 from app.storage import Storage
 
@@ -32,7 +44,14 @@ async def _get_or_create(session: AsyncSession, model, lookup: dict, defaults: d
 
 
 async def seed(session: AsyncSession, storage: Storage) -> dict[str, int]:
-    created = {"attributes": 0, "brands": 0, "categories": 0, "products": 0, "reviews": 0}
+    created = {
+        "attributes": 0,
+        "brands": 0,
+        "categories": 0,
+        "products": 0,
+        "reviews": 0,
+        "orders": 0,
+    }
     rng = random.Random(42)  # deterministic: the same demo shop every time
 
     for code, name, unit, filterable, position in data.ATTRIBUTES:
@@ -127,4 +146,69 @@ async def seed(session: AsyncSession, storage: Storage) -> dict[str, int]:
         await session.commit()
         created["products"] += 1
 
+    created["orders"] = await _seed_orders(session, customers, rng)
     return created
+
+
+# Older orders are further along: (max age in days, status weights)
+ORDER_FLOW = [
+    (2, {OrderStatus.PAID: 5, OrderStatus.CANCELLED: 1}),
+    (5, {OrderStatus.SHIPPED: 5, OrderStatus.PAID: 1, OrderStatus.CANCELLED: 1}),
+    (14, {OrderStatus.COMPLETED: 8, OrderStatus.SHIPPED: 1, OrderStatus.CANCELLED: 1}),
+]
+
+
+async def _seed_orders(session: AsyncSession, customers: list[User], rng: random.Random) -> int:
+    """Two weeks of order history so the admin dashboard has something to show.
+
+    No "pending" orders: they'd expire half an hour after seeding. Stock is taken
+    for every order that wasn't cancelled, exactly like a real checkout would."""
+    ids = [c.id for c in customers]
+    if await session.scalar(select(Order.id).where(Order.user_id.in_(ids)).limit(1)):
+        return 0  # already seeded
+
+    products = list(
+        await session.scalars(select(Product).where(Product.stock > 3).order_by(Product.id))
+    )
+    now = datetime.now(UTC)
+    count = 0
+    for _ in range(36):
+        age = timedelta(days=rng.uniform(0, 12.9))  # stays inside the 14-day chart
+        status = next(
+            rng.choices(list(weights), weights=list(weights.values()))[0]
+            for max_days, weights in ORDER_FLOW
+            if age.days < max_days
+        )
+        user = rng.choice(customers)
+        lines = rng.sample(products, rng.choices([1, 2, 3], weights=[6, 3, 1])[0])
+        items = [
+            OrderItem(
+                product_id=p.id,
+                product_name=p.name,
+                unit_price=p.price,
+                quantity=rng.choices([1, 2], weights=[5, 1])[0],
+            )
+            for p in lines
+        ]
+        created_at = now - age
+        order = Order(
+            user_id=user.id,
+            status=status,
+            total=sum(i.unit_price * i.quantity for i in items),
+            contact_name=user.full_name or "Дмитро",
+            phone=f"+38067{rng.randint(1000000, 9999999)}",
+            shipping_address=f"{rng.choice(data.DEMO_CITIES)}, НП №{rng.randint(1, 120)}",
+            items=items,
+            created_at=created_at,
+            updated_at=created_at,
+        )
+        if status == OrderStatus.CANCELLED:
+            order.cancelled_at = created_at + timedelta(hours=2)
+            order.cancel_reason = "Cancelled by customer"
+        else:
+            for p, item in zip(lines, items, strict=True):
+                p.stock = max(p.stock - item.quantity, 0)
+        session.add(order)
+        count += 1
+    await session.commit()
+    return count

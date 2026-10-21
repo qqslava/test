@@ -263,7 +263,67 @@ not). Docker and CI use the latter to know when the stack is up.
 `./shop.sh seed` creates ~45 products in 7 root and 16 child categories, 17 brands, 18
 characteristics, demo customers (password `demo-password-123`) and reviews. Product
 pictures are drawn by code (`demo/images.py`), so no third-party photos are used. Safe to
-re-run: existing slugs are skipped.
+re-run: existing slugs are skipped. It also creates two weeks of order history (paid,
+shipped, completed, cancelled — never pending, those would expire right after seeding), so
+the admin dashboard has something to show. Stock is taken for those orders like a real
+checkout would.
+
+### 3.13 Admin panel — `frontend/js/admin/`, `api/admin.py`
+
+Open **Адмінка** in the header (visible to admins only) or go to `#/admin`. Customers who
+open it see a "admins only" page, guests are sent to login. That's only for the UI: every
+admin endpoint checks the role itself (`AdminUser` dependency), so hiding a button is never
+the protection.
+
+| Screen | What you can do | API behind it |
+|---|---|---|
+| Огляд | revenue for 30 days and per day (14-day chart), orders today, what to ship, low stock, latest orders | `GET /admin/stats` |
+| Товари | search by name/slug/brand, filter by category, visibility, stock; edit price, stock and visibility right in the table; bulk show/hide/delete | `GET /products?visibility=all&max_stock=…`, `PATCH /products/{id}` |
+| Товар | all fields, characteristics from the reference list, photos (upload several, drag & drop, reorder, delete), discount preview, duplicate, delete | `POST/PATCH/DELETE /products`, `POST /products/{id}/images`, `PUT /products/{id}/images/order` |
+| Категорії | tree with product counts; create, edit, move to another parent, icon, order; add a subcategory from any row | `/categories` |
+| Бренди, Характеристики | create, edit, delete (refused while products use them) | `/brands`, `/attributes` |
+| Замовлення | tabs by status with counts, search by email/name/phone/`#number`; order card with the allowed next statuses | `GET /admin/orders`, `GET /admin/orders/{id}`, `PATCH /orders/{id}/status` |
+| Відгуки | all reviews, search, filter by rating, delete (rating recalculates) | `GET /admin/reviews`, `DELETE /reviews/{id}` |
+| Клієнти | search, filter by role, order count; make admin / customer, block / unblock | `GET /admin/users`, `PATCH /admin/users/{id}` |
+| Імпорт / експорт | CSV download (Excel-friendly), upload with a dry run first | see 3.14 |
+
+Rules worth knowing:
+
+- **Hidden products** (`is_active=false`) are invisible in the shop for everyone, admins
+  included. The admin list asks for them explicitly with `visibility=hidden|all`; customers
+  sending that parameter get active products only. An admin can still open a hidden product
+  page by its link, to preview it.
+- **Blocking** a user locks them out immediately: their access token stops working on the
+  next request and refresh is refused. An admin can't change their own role or block
+  themselves (409), so the shop can't be left without an admin by accident.
+- **Photos**: the first one is the main image (cards, cart, home page). Order is stored in
+  `ProductImage.position`; `PUT /products/{id}/images/order` takes the full list of ids.
+- **Slugs** are generated from Ukrainian names with the official transliteration
+  ("Ігрові ноутбуки" → `ihrovi-noutbuky`). You can always edit them by hand.
+- **Characteristics in the product form** have no types, so they're inferred the same way as
+  in CSV: `16` → number, `так`/`ні` → yes/no, anything else → text. Numbers without units are
+  what makes range-like filters ("8 / 16 / 32 ГБ") work.
+- **Descriptions** are plain text: a blank line starts a new paragraph on the product page.
+- Low-stock threshold (`LOW_STOCK_THRESHOLD`, 5) and the shop timezone for "today" and the
+  daily chart (`SHOP_TIMEZONE`, Europe/Kyiv) are settings in `.env`.
+
+### 3.14 CSV import / export — `services/product_csv.py`
+
+Export: `GET /admin/products/export.csv?delimiter=semicolon|comma`. The file starts with a
+BOM and the Excel button uses `;`, because that's what Excel with a Ukrainian locale expects.
+
+Columns: `slug, name, category, brand, price, old_price, stock, is_active, description`,
+plus `spec.<code>` per characteristic. Category and brand are slugs.
+
+Import: `POST /admin/products/import?dry_run=true|false` with the file.
+
+- rows are matched by `slug`: existing → update, new → create
+- only the columns in the file change anything: `slug,price,stock` updates just prices and stock
+- `spec.*` columns replace the product's characteristics; an empty cell removes one
+- decimal commas (`849,99`), `;` or `,` delimiters and Excel's BOM are all accepted
+- **all or nothing**: a single bad row means nothing is written, and the report lists every
+  error with its line number. The UI always runs a dry run first and offers "apply" only
+  for a clean file.
 
 ---
 
@@ -281,6 +341,15 @@ frontend/
     session.js        # current user, cart badge, addToCart, cached category tree
     ui.js             # helpers: money, stars, stock gauge, product card, breadcrumbs
     icons.js          # SVG icon set (category icons use these keys)
+    admin/
+      index.js        # admin routes + "admins only" guard
+      common.js       # layout, pager, confirm dialog, slugify, category <option>s
+      dashboard.js    # Огляд
+      products.js     # product list (inline edits, bulk actions) and product form + photos
+      taxonomy.js     # categories tree, brands, characteristics
+      orders.js       # orders list and order card
+      people.js       # reviews moderation, customers
+      transfer.js     # CSV import / export
     views/
       catalog.js      # home, category page, search, filters sidebar
       product.js      # product page: gallery, specs, reviews
@@ -321,6 +390,15 @@ Conventions:
 | Reviews | `reviews-summary` (`data-rating`, `data-count`), `review-form`, `review-rating` (`data-value`), `review-text`, `review-submit`, `review-delete`, `review-login-link`, `review` (`data-review-id`, `data-rating`, `data-mine`), `no-reviews` |
 | Cart | `cart-line` → `cart-line-image`, `cart-line-name`, `line-qty`, `line-total`, `line-remove`, `line-issue`; `cart-total`, `checkout` (form), `checkout-blocked`, `checkout-name`, `checkout-phone`, `checkout-address`, `checkout-submit` |
 | Orders | `order-row` (`data-order-id`) → `order-link`; `order-page`, `order-id`, `order-status` (`data-status`), `order-total`, `cancel-order`, `cancel-reason` |
+| Admin: layout | `admin`, `admin-nav` → `admin-nav-dashboard`, `admin-nav-products`, `admin-nav-categories`, `admin-nav-brands`, `admin-nav-attributes`, `admin-nav-orders`, `admin-nav-reviews`, `admin-nav-users`, `admin-nav-import`, `admin-nav-shop`; `admin-title`, `admin-forbidden`, `admin-result-count` (`data-total`), `admin-pager` → `admin-page` (`data-page`); `confirm-dialog` → `confirm-ok`, `confirm-cancel`; header `nav-admin` |
+| Admin: dashboard | `kpi-revenue`, `kpi-orders-today`, `kpi-to-process`, `kpi-customers`, `kpi-products`, `kpi-stock`, `revenue-chart` → `revenue-day` (`data-day`, `data-amount`, `data-orders`), `chart-empty`, `low-stock-list` → `low-stock-item` (`data-slug`), `recent-orders` → `recent-order` (`data-order-id`), `dashboard-new-product` |
+| Admin: products | `admin-product-new`, `admin-product-filters`, `admin-product-search`, `admin-filter-category`/`-visibility`/`-stock`/`-sort`, `admin-products`, `select-all`, `admin-product-row` (`data-id`, `data-slug`, `data-active`) → `row-select`, `admin-product-link`, `inline-price`, `inline-stock` (`data-level`), `inline-active`, `admin-product-view`, `admin-product-edit`; `bulk-bar` → `bulk-count`, `bulk-show`, `bulk-hide`, `bulk-delete` |
+| Admin: product form | `product-form`, `pf-name`, `pf-slug`, `pf-slug-preview`, `pf-description`, `pf-price`, `pf-old-price`, `pf-discount` (`data-invalid`), `pf-stock`, `pf-category`, `pf-brand`, `pf-active`, `pf-save`, `pf-specs` → `spec-field`/`spec-input` (`data-code`); `product-preview`, `product-duplicate`, `product-delete`, `back-to-products`; photos: `admin-images` → `admin-image` (`data-id`) → `image-main`, `image-left`, `image-right`, `image-delete`; `image-dropzone`, `image-input`, `upload-status`, `images-after-save` |
+| Admin: categories | `category-new`, `category-tree` → `category-row` (`data-id`, `data-slug`) → `category-edit`, `category-add-child`, `category-delete`; `category-form` → `cf-name`, `cf-slug`, `cf-parent`, `cf-position`, `cf-icons` → `cf-icon` (`data-value`), `cf-description`, `cf-save`, `cf-close` |
+| Admin: brands, characteristics | `brand-form` → `bf-name`, `bf-slug`, `brand-save`, `brand-cancel`; `brand-table` → `brand-row` (`data-key` = slug) → `brand-edit`, `brand-delete`. Same for `attribute-*` with `af-name`, `af-code`, `af-unit`, `af-position`, `af-filterable`; `attribute-filterable` |
+| Admin: orders | `order-tab` (`data-status`), `admin-order-filters`, `admin-order-search`, `admin-orders` → `admin-order-row` (`data-order-id`, `data-status`) → `admin-order-link`; card: `admin-order` (`data-status`), `admin-order-item`, `order-action-paid`/`-shipped`/`-completed`/`-cancelled`, `admin-order-name`, `admin-order-email`, `back-to-orders` |
+| Admin: reviews, customers | `admin-review-filters`, `admin-review-search`, `admin-filter-rating`, `admin-reviews` → `admin-review` (`data-id`, `data-rating`) → `admin-review-delete`; `admin-user-filters`, `admin-user-search`, `admin-filter-role`, `admin-users` → `admin-user-row` (`data-id`, `data-email`, `data-role`, `data-active`) → `user-toggle-role`, `user-toggle-active` |
+| Admin: import | `export-excel`, `export-csv`, `import-form`, `import-dropzone`, `import-file`, `import-file-name`, `import-check`, `import-report` (`data-created`, `data-updated`, `data-errors`, `data-applied`) → `import-verdict` (`data-ok`), `import-errors` → `import-error` (`data-row`), `import-apply`; `import-help` |
 | Auth | `login` and `register` forms: `login-email`, `login-password`, `login-submit`, `register-name`, `register-email`, `register-password`, `register-submit`; `to-register`, `to-login` |
 
 To list every id in the code: `grep -rhoE 'data-testid="[a-z0-9-]+' frontend | sort -u`.
@@ -353,18 +431,24 @@ Run a subset: `./shop.sh test -k reviews`, `./shop.sh e2e -k catalog`.
 
 ### 6.1 Add a new characteristic (no code)
 
-Characteristics are data. As admin in Swagger:
+Characteristics are data. In the admin panel:
 
-1. `POST /attributes` → `{"code": "battery_wh", "name": "Ємність батареї", "unit": "Вт·год", "position": 42}`
-2. `PATCH /products/{id}` with the full `specs` dict including `"battery_wh": 70`.
+1. **Характеристики** → name "Ємність батареї", unit "Вт·год" (the code `yemnist_batarei`
+   is suggested; change it to something short like `battery_wh`), order 42 → **Додати**.
+2. Open any product → the new field is in **Характеристики** → type `70` → **Зберегти**.
 
-It immediately shows on product pages and, if `filterable`, as a filter where products have it.
+It immediately shows on product pages and, if "Фільтр у каталозі" is on, as a filter where
+products have it. Many products at once: export CSV, fill the `spec.battery_wh` column,
+import. Same via API: `POST /attributes`, then `PATCH /products/{id}` with the full `specs`.
 
 ### 6.2 Add a category or subcategory (no code)
 
-`POST /categories` → `{"name": "Роутери", "slug": "routers", "parent_id": 7, "icon": "box", "position": 3}`.
-Available icons are the keys in `frontend/js/icons.js`. To draw a new icon, add an SVG path
-on the 24×24 grid there and use its key.
+**Категорії** → **+ Підкатегорія** on the parent row (or **+ Категорія** for the top
+level) → name, icon → **Створити**. Via API: `POST /categories` →
+`{"name": "Роутери", "slug": "routers", "parent_id": 7, "icon": "box", "position": 3}`.
+Icons are the keys in `frontend/js/icons.js` (`CATEGORY_ICONS` lists the ones offered in the
+admin). To draw a new icon, add an SVG path on the 24×24 grid there and add its key to
+`CATEGORY_ICONS`.
 
 ### 6.3 Add a field to products (example: `warranty_months`)
 
@@ -376,7 +460,10 @@ on the 24×24 grid there and use its key.
 3. **Schemas** — `schemas/catalog.py`: add to `ProductCreate` (with validation, e.g.
    `Field(ge=0, le=120)`), `ProductUpdate` (`int | None = None`) and `ProductOut`.
 4. **API** — nothing to do for plain fields: create/update copy schema fields to the model.
-5. **Frontend** — show it in `views/product.js` (e.g. in the perks list).
+5. **Frontend** — show it in `views/product.js` (e.g. in the perks list), and add an input
+   to the admin form in `js/admin/products.js`: a `<label>` in the "Ціна і склад" panel and
+   the field in the `body` built on submit. For CSV, add it to `BASE_COLUMNS` in
+   `services/product_csv.py` (export writes it, import parses it).
 6. **Tests** — add a case to `backend/tests/test_products.py`: create with the field, read
    it back, reject an invalid value. Then `./shop.sh test`.
 
@@ -438,6 +525,23 @@ the result at http://localhost:8025 after placing an order.
 
 Change tokens at the top of `frontend/styles.css` (colors, radii, type scale). Components
 use the tokens, so one change propagates. Reload the page — no build step.
+
+### 6.11 Add an admin screen (example: "Promo codes")
+
+1. **API** — admin-only endpoints get `_: AdminUser` in the signature; put back-office-only
+   endpoints in `api/admin.py` under `/admin/...`. Test the 401/403 cases (see
+   `ADMIN_ENDPOINTS` in `tests/test_admin.py`: add your path there).
+2. **Screen** — new module in `frontend/js/admin/`, e.g. `promos.js`:
+   `export async function adminPromos(view, params)` that loads data with `api()` and
+   renders `adminLayout("promos", adminHead("Промокоди") + ...)`.
+3. **Route** — add `[/^\/admin\/promos$/, guarded((el, m, params) => adminPromos(el, params))]`
+   to `js/admin/index.js`; the guard handles login and the role.
+4. **Menu** — add `["promos", "Промокоди", "tag"]` to `SECTIONS` in `js/admin/common.js`.
+5. Reuse the pieces: `adminPager`, `bindFilterForm` (filters in the URL), `confirmDialog`,
+   `busy` (no double submits), `flash` for results. After changing data, fire
+   `window.dispatchEvent(new Event("app:rerender"))` to redraw the screen.
+6. **E2E** — `data-testid` on everything, a test in `e2e/tests/test_admin.py` using the
+   `admin_page` fixture.
 
 ---
 

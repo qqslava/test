@@ -1036,3 +1036,5 @@ DEMO_CUSTOMERS = [
     ("maria.demo@shop.local", "Марія Д."),
     ("dmytro.demo@shop.local", None),
 ]
+
+DEMO_CITIES = ["Київ", "Львів", "Умань", "Вінниця", "Одеса", "Дніпро", "Полтава", "Черкаси"]

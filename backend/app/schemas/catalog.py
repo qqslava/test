@@ -159,6 +159,10 @@ class ProductUpdate(PatchModel):
     specs: Specs | None = None
 
 
+class ImageOrder(BaseModel):
+    image_ids: list[int] = Field(min_length=1, max_length=50)
+
+
 class ProductImageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

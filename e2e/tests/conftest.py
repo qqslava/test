@@ -160,6 +160,17 @@ class CatalogFactory:
         self.products.append(product["id"])
         return product
 
+    def track_product(self, slug: str) -> dict:
+        """Register a product created through the UI, so it's cleaned up too."""
+        product = self.admin.get(f"/products/{slug}")
+        self.products.append(product["id"])
+        return product
+
+    def track_category(self, slug: str) -> dict:
+        category = self.admin.get(f"/categories/{slug}")
+        self.categories.append(category["id"])
+        return category
+
     def cleanup(self) -> None:
         for product_id in self.products:
             self.admin.http.delete(f"/products/{product_id}")
@@ -201,14 +212,26 @@ def customer() -> dict:
 @pytest.fixture
 def customer_page(page: Page, customer: dict) -> Page:
     """A page already logged in as `customer` (tokens injected before the app boots)."""
-    tokens = json.dumps(customer["tokens"])
+    _inject_tokens(page, customer["tokens"])
+    return page
+
+
+def _inject_tokens(page: Page, tokens: dict) -> None:
+    payload = json.dumps(tokens)
     page.add_init_script(
         f"""
-        const t = {tokens};
+        const t = {payload};
         localStorage.setItem("access_token", t.access_token);
         localStorage.setItem("refresh_token", t.refresh_token);
         """
     )
+
+
+@pytest.fixture
+def admin_page(page: Page) -> Page:
+    """A page logged in as the e2e admin. Fresh tokens per test: refresh tokens are
+    single-use, so tests must not share them."""
+    _inject_tokens(page, login_tokens(ADMIN_EMAIL, ADMIN_PASSWORD))
     return page
 
 

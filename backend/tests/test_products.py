@@ -107,10 +107,42 @@ async def test_inactive_product_hidden_from_customers(client, make_product, cust
     assert (await client.get("/products/hidden", headers=customer_headers)).status_code == 404
 
 
-async def test_admin_sees_inactive_products(client, make_product, admin_headers):
+async def test_admin_can_open_inactive_product(client, make_product, admin_headers):
     await make_product(slug="hidden", is_active=False)
     assert (await client.get("/products/hidden", headers=admin_headers)).status_code == 200
-    assert (await client.get("/products", headers=admin_headers)).json()["total"] == 1
+
+
+async def test_storefront_listing_hides_inactive_even_for_admins(
+    client, make_product, admin_headers
+):
+    await make_product(slug="hidden", is_active=False)
+    assert (await client.get("/products", headers=admin_headers)).json()["total"] == 0
+
+
+@pytest.mark.parametrize(
+    ("visibility", "slugs"),
+    [
+        ("active", ["shown"]),
+        ("hidden", ["hidden"]),
+        ("all", ["hidden", "shown"]),
+    ],
+)
+async def test_admin_visibility_filter(client, make_product, admin_headers, visibility, slugs):
+    await make_product(slug="shown")
+    await make_product(slug="hidden", is_active=False)
+    resp = await client.get("/products", params={"visibility": visibility}, headers=admin_headers)
+    assert sorted(p["slug"] for p in resp.json()["items"]) == slugs
+
+
+async def test_visibility_filter_ignored_for_customers(client, make_product, customer_headers):
+    await make_product(slug="hidden", is_active=False)
+    resp = await client.get("/products", params={"visibility": "all"}, headers=customer_headers)
+    assert resp.json()["total"] == 0
+
+
+async def test_search_matches_slug(client, make_product):
+    await make_product(slug="asus-x515", name="Laptop")
+    assert (await client.get("/products", params={"q": "x515"})).json()["total"] == 1
 
 
 # --- Listing: pagination, filters, search, sorting ---
@@ -193,3 +225,11 @@ async def test_sorting(client, catalog, sort, expected):
 
 async def test_unknown_sort_rejected(client):
     assert (await client.get("/products", params={"sort": "random"})).status_code == 422
+
+
+async def test_max_stock_filter(client, make_product):
+    await make_product(slug="none", stock=0)
+    await make_product(slug="few", stock=3)
+    await make_product(slug="many", stock=50)
+    resp = await client.get("/products", params={"max_stock": 5, "sort": "name"})
+    assert sorted(p["slug"] for p in resp.json()["items"]) == ["few", "none"]

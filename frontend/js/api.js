@@ -39,6 +39,21 @@ const MESSAGES = [
   [/^Cannot change order status/, () => "Це замовлення вже не можна змінити."],
   [/^Some items can't be ordered$/, () => "Деяких товарів уже немає в потрібній кількості. Перевірте кошик."],
   [/^Not authenticated$/, () => "Увійдіть, щоб продовжити."],
+  // Admin panel
+  [/^Admins only$/, () => "Тільки для адміністраторів."],
+  [/with this name or slug already exists$/, () => "Така назва або slug уже зайняті."],
+  [/with this slug already exists$/, () => "Такий slug уже зайнятий — придумайте інший."],
+  [/^Attribute code already exists$/, () => "Характеристика з таким кодом уже існує."],
+  [/^old_price must be greater than price$/, () => "Стара ціна має бути більшою за нову."],
+  [/^Category still has subcategories$/, () => "У категорії є підкатегорії — спершу перенесіть або видаліть їх."],
+  [/^Category still has products$/, () => "У категорії є товари — спершу перенесіть їх в іншу."],
+  [/^Brand still has products$/, () => "Цей бренд стоїть у товарах — спершу змініть їм бренд."],
+  [/^Some products still have this attribute$/, () => "Ця характеристика заповнена в товарах — спершу приберіть її звідти."],
+  [/^A category can't be moved inside itself$/, () => "Категорію не можна перенести всередину неї самої."],
+  [/^You can't change your own role or status$/, () => "Свою роль чи статус змінити не можна."],
+  [/^Only JPEG, PNG and WebP images are allowed$/, () => "Підтримуються лише JPEG, PNG і WebP."],
+  [/^Image is larger than (\d+) MB$/, (m) => `Файл більший за ${m[1]} МБ.`],
+  [/^A product can have at most (\d+) images$/, (m) => `Не більше ${m[1]} фото на товар.`],
 ];
 
 function translate(message) {
@@ -88,7 +103,7 @@ async function refreshTokens() {
 let onSessionLost = () => {};
 export function setSessionLostHandler(handler) { onSessionLost = handler; }
 
-export async function api(path, { method = "GET", body, form, retry = true } = {}) {
+export async function api(path, { method = "GET", body, form, raw = false, retry = true } = {}) {
   const headers = {};
   if (auth.access) headers.Authorization = `Bearer ${auth.access}`;
 
@@ -110,9 +125,10 @@ export async function api(path, { method = "GET", body, form, retry = true } = {
       onSessionLost();
       throw new ApiError(401, "Сесія завершилась. Увійдіть знову.");
     }
-    return api(path, { method, body, form, retry: false });
+    return api(path, { method, body, form, raw, retry: false });
   }
 
+  if (raw && res.ok) return res; // file downloads: the caller reads the body
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data?.detail);

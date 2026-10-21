@@ -1,5 +1,6 @@
 // Entry point: header (catalog menu, search), router.
 
+import { adminRoutes } from "./admin/index.js";
 import { icon } from "./icons.js";
 import { getCatalogMeta, logout, refreshHeader } from "./session.js";
 import { clearFlash, emptyState, esc, plural } from "./ui.js";
@@ -95,6 +96,7 @@ const routes = [
   [/^\/cart$/, (el) => viewCart(el)],
   [/^\/orders$/, (el) => viewOrders(el)],
   [/^\/orders\/(\d+)$/, (el, m) => viewOrder(el, m[1])],
+  ...adminRoutes,
 ];
 
 let latestRender = 0;
@@ -125,6 +127,7 @@ async function render() {
 
   if (ticket !== latestRender) return; // a newer navigation owns the page now
   root.replaceChildren(target);
+  document.body.classList.toggle("is-admin", path.startsWith("/admin"));
   root.removeAttribute("aria-busy");
   root.dataset.ready = "true";
 }
@@ -138,6 +141,9 @@ window.addEventListener("hashchange", () => {
   lastPath = path;
   render();
 });
+
+// Screens that changed data (admin bulk actions) ask for a fresh render of the same URL
+window.addEventListener("app:rerender", () => render());
 
 lastPath = location.hash.split("?")[0];
 refreshHeader().then(render);

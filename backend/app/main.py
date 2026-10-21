@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.admin import router as admin_router
 from app.api.attributes import router as attributes_router
 from app.api.auth import router as auth_router
 from app.api.auth import users_router
@@ -32,7 +33,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=f"{settings.app_name} API",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 
@@ -46,3 +47,4 @@ app.include_router(products_router)
 app.include_router(reviews_router)
 app.include_router(cart_router)
 app.include_router(orders_router)
+app.include_router(admin_router)

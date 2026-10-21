@@ -9,8 +9,10 @@ S3-compatible storage + Celery/RabbitMQ, all in Docker.
 ./scripts/install-docker.sh                 # once; then log out and back in
 ./shop.sh up                                # build and start everything
 ./shop.sh admin admin@example.com 'S3cret!pw' # create the first admin
-./shop.sh seed                              # optional: demo catalog with pictures and reviews
+./shop.sh seed                              # optional: demo catalog, reviews, order history
 ```
+
+Log in on the storefront with the admin account and open **Адмінка** in the header.
 
 **How everything works and how to add features: [docs/GUIDE.md](docs/GUIDE.md).**
 
@@ -54,14 +56,16 @@ Cloudflare R2 or anything else, change the `S3_*` settings in `.env`.
 | | `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
 | Products | `GET /products` (search, category subtree, brand/spec/price filters, sorting, pagination) | public |
 | | `GET /products/facets` (filter sidebar with counts), `GET /products/{slug}` | public |
-| | `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
-| Images | `POST /products/{id}/images`, `DELETE /products/{id}/images/{image_id}` | admin |
+| | `GET /products?visibility=hidden\|all`, `max_stock`; `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
+| Images | `POST /products/{id}/images`, `PUT /products/{id}/images/order`, `DELETE /products/{id}/images/{image_id}` | admin |
 | Reviews | `GET /products/{slug}/reviews` | public |
 | | `PUT`, `DELETE /products/{slug}/reviews/mine` | logged in |
 | | `DELETE /reviews/{id}` (moderation) | admin |
 | Cart | `GET /cart`, `PUT /cart/items/{product_id}`, `DELETE /cart/items/{product_id}`, `DELETE /cart` | logged in |
 | Orders | `POST /orders` (checkout), `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel` | logged in |
 | | `GET /orders?all_users=true`, `PATCH /orders/{id}/status` | admin |
+| Admin panel | `GET /admin/stats`, `GET /admin/orders` (search), `GET /admin/orders/{id}`, `GET /admin/users`, `PATCH /admin/users/{id}`, `GET /admin/reviews` | admin |
+| | `GET /admin/products/export.csv`, `POST /admin/products/import?dry_run=` | admin |
 
 ### Auth design
 
@@ -125,14 +129,14 @@ backend/
     cli.py                # management commands (create-admin, seed-demo)
     demo/                 # demo catalog and generated product pictures
     core/                 # security (hashing, JWT), redis
-    services/             # business logic: catalog filters/facets, cart, orders, reviews
+    services/             # business logic: catalog filters/facets, cart, orders, reviews, CSV
     api/                  # routers: health, auth, categories, brands, attributes,
-                          #          products, reviews, cart, orders
+                          #          products, reviews, cart, orders, admin
     models/               # ORM models
     schemas/              # request/response models
   alembic/                # migrations
   tests/                  # pytest integration tests
-frontend/                 # storefront: index.html, styles.css, js/ (app, api, views/)
+frontend/                 # storefront + admin: index.html, styles.css, js/ (views/, admin/)
 e2e/                      # Playwright tests + their Dockerfile
 infra/nginx/              # nginx config for the storefront
 .github/workflows/        # CI
@@ -144,6 +148,12 @@ docs/GUIDE.md             # how everything works + recipes for adding features
 Home page with deals and top-rated products, a catalog mega-menu, category pages with
 subcategory tiles and a filter sidebar, search, product pages with gallery, characteristics
 and reviews, cart and checkout, order history. Works on phones too.
+
+**Admin panel** (`#/admin`, admins only): dashboard with revenue and low stock, products with
+inline price/stock edits and bulk actions, product form with characteristics and photo
+upload/reordering, category tree, brands, characteristics, orders with status actions,
+review moderation, customers (roles, blocking), CSV import/export for bulk edits in Excel.
+Details: [docs/GUIDE.md § 3.13](docs/GUIDE.md#313-admin-panel--frontendjsadmin-apiadminpy).
 
 A single-page app in plain JavaScript modules (`frontend/js/`), no framework and no build step.
 nginx serves it and proxies `/api` to FastAPI, so UI and API share one origin (no CORS).
@@ -201,6 +211,7 @@ artifact.
 - [x] Stage 4 — storefront UI, Playwright e2e tests, CI on GitHub Actions
 - [x] Catalog 2.0 — category tree, brands, characteristics, faceted filters, discounts,
       reviews and ratings, storefront redesign, demo data
+- [x] Admin panel — content management, orders, moderation, customers, CSV import/export
 - [ ] Stage 5 — payments in test mode
 - [ ] Stage 6 — deploy: VPS, nginx, SSL, Cloudflare, monitoring
 - [ ] Stage 7 — extract payments and notifications into separate services

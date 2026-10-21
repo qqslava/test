@@ -15,6 +15,7 @@ from app.config import get_settings
 from app.models import Attribute, Brand, Category, Product, ProductImage
 from app.schemas.catalog import (
     Facets,
+    ImageOrder,
     ProductCreate,
     ProductImageOut,
     ProductOut,
@@ -31,6 +32,12 @@ router = APIRouter(prefix="/products", tags=["products"])
 SLUG_CONFLICT = "Product with this slug already exists"
 MAX_IMAGES_PER_PRODUCT = 10
 SPEC_PARAM = re.compile(r"^spec\.([a-z][a-z0-9_]{0,39})$")
+
+
+class Visibility(StrEnum):
+    ACTIVE = "active"
+    HIDDEN = "hidden"
+    ALL = "all"
 
 
 class SortBy(StrEnum):
@@ -104,7 +111,14 @@ async def product_filters(
     min_price: Annotated[Decimal | None, Query(ge=0)] = None,
     max_price: Annotated[Decimal | None, Query(ge=0)] = None,
     in_stock: bool | None = None,
+    max_stock: Annotated[
+        int | None, Query(ge=0, description="Stock at most this (low-stock report)")
+    ] = None,
     on_sale: bool = False,
+    visibility: Annotated[
+        Visibility,
+        Query(description="Admins only: include hidden products. Ignored for everyone else"),
+    ] = Visibility.ACTIVE,
 ) -> catalog.ProductFilters | None:
     """Builds filters from the query string. Characteristics are filtered with
     `spec.<code>=<value>` params, repeatable: ?spec.ram_gb=16&spec.ram_gb=32.
@@ -129,8 +143,11 @@ async def product_filters(
         min_price=min_price,
         max_price=max_price,
         in_stock=in_stock,
+        max_stock=max_stock,
         on_sale=on_sale,
-        include_inactive=bool(user and user.is_admin),
+        # The storefront always shows active products, even to admins; the admin panel
+        # asks for hidden ones explicitly
+        visibility=visibility if user and user.is_admin else Visibility.ACTIVE,
     )
 
 
@@ -319,3 +336,20 @@ async def delete_image(
     except StorageError:
         log.exception("Failed to delete object %s", key)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/{product_id}/images/order", response_model=list[ProductImageOut])
+async def reorder_images(
+    product_id: int, body: ImageOrder, session: SessionDep, _: AdminUser
+) -> list[ProductImage]:
+    """Set the gallery order. The first image is the main one (cards, cart, hero).
+    The list must contain exactly the product's image ids."""
+    product = await _load(session, product_id)
+    current = {img.id: img for img in product.images}
+    if sorted(body.image_ids) != sorted(current):
+        raise HTTPException(422, "image_ids must list every image of the product exactly once")
+    for position, image_id in enumerate(body.image_ids):
+        current[image_id].position = position
+    await session.commit()
+    session.expire_all()
+    return (await _load(session, product_id)).images

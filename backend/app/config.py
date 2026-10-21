@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     cart_ttl_days: int = 30
     cart_max_quantity: int = 99
     order_payment_ttl_minutes: int = 30  # unpaid orders are cancelled after this
+    shop_timezone: str = "Europe/Kyiv"  # "today" and daily revenue in the admin panel
+    low_stock_threshold: int = 5  # admin dashboard warns at this stock or below
 
     # Background jobs
     celery_broker_url: str = "amqp://guest:guest@rabbitmq:5672//"
