@@ -24,10 +24,10 @@ const NEXT = {
   cancelled: [],
 };
 const ACTION_LABELS = {
-  paid: "Позначити оплаченим",
-  shipped: "Позначити відправленим",
-  completed: "Позначити виконаним",
-  cancelled: "Скасувати замовлення",
+  paid: "Mark as paid",
+  shipped: "Mark as shipped",
+  completed: "Mark as completed",
+  cancelled: "Cancel order",
 };
 
 export async function adminOrders(view, params) {
@@ -45,21 +45,21 @@ export async function adminOrders(view, params) {
       data-testid="order-tab" data-status="${value || "all"}">${label} <span class="count">${count}</span></a>`;
 
   view.innerHTML = adminLayout("orders", `
-    ${adminHead("Замовлення")}
+    ${adminHead("Orders")}
     <div class="tabs admin-tabs" role="tablist">
-      ${tab("", "Усі", all)}
+      ${tab("", "All", all)}
       ${Object.entries(STATUS_LABELS).map(([s, label]) => tab(s, label, counts[s] ?? 0)).join("")}
     </div>
     <form class="admin-filters" data-testid="admin-order-filters">
       <input type="hidden" name="status" value="${esc(status)}">
-      <input type="search" name="q" value="${esc(q)}" placeholder="Email, ім'я, телефон або #номер" aria-label="Пошук" data-testid="admin-order-search">
-      <button class="btn" type="submit">Знайти</button>
+      <input type="search" name="q" value="${esc(q)}" placeholder="Email, name, phone or #number" aria-label="Search" data-testid="admin-order-search">
+      <button class="btn" type="submit">Search</button>
     </form>
-    <p class="muted" data-testid="admin-result-count" data-total="${result.total}">Знайдено: ${result.total}</p>
+    <p class="muted" data-testid="admin-result-count" data-total="${result.total}">Found: ${result.total}</p>
     ${result.items.length ? `
       <div class="table-wrap">
         <table class="table" data-testid="admin-orders">
-          <thead><tr><th>№</th><th>Клієнт</th><th>Товари</th><th>Дата</th><th>Статус</th><th class="num">Сума</th></tr></thead>
+          <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Date</th><th>Status</th><th class="num">Total</th></tr></thead>
           <tbody>
             ${result.items.map((o) => `
               <tr data-testid="admin-order-row" data-order-id="${o.id}" data-status="${o.status}">
@@ -74,7 +74,7 @@ export async function adminOrders(view, params) {
         </table>
       </div>
       ${adminPager(result.total, page, "/admin/orders", params)}`
-      : `<div class="empty" data-testid="empty-state"><p>Замовлень не знайдено.</p></div>`}`);
+      : `<div class="empty" data-testid="empty-state"><p>No orders found.</p></div>`}`);
 
   view.querySelector("[data-testid=admin-order-filters]").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -89,52 +89,52 @@ export async function adminOrder(view, id) {
     order = await api(`/admin/orders/${id}`);
   } catch (err) {
     if (err.status !== 404) throw err;
-    view.innerHTML = adminLayout("orders", `<div class="empty" data-testid="empty-state"><p>Замовлення не знайдено.</p><a class="btn" href="#/admin/orders">До списку</a></div>`);
+    view.innerHTML = adminLayout("orders", `<div class="empty" data-testid="empty-state"><p>Order not found.</p><a class="btn" href="#/admin/orders">Back to list</a></div>`);
     return;
   }
   const email = order.customer_email;
 
   view.innerHTML = adminLayout("orders", `
-    <a class="back-link" href="#/admin/orders" data-testid="back-to-orders">${icon("arrowLeft", "icon icon-xs")} Усі замовлення</a>
-    ${adminHead(`Замовлення №${order.id}`, "", `Створено ${dateTime(order.created_at)}`)}
+    <a class="back-link" href="#/admin/orders" data-testid="back-to-orders">${icon("arrowLeft", "icon icon-xs")} All orders</a>
+    ${adminHead(`Order #${order.id}`, "", `Created ${dateTime(order.created_at)}`)}
     <div class="order-grid" data-testid="admin-order" data-order-id="${order.id}" data-status="${order.status}">
       <section class="panel">
-        <h2>Товари</h2>
+        <h2>Items</h2>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Товар</th><th class="num">Ціна</th><th class="num">К-сть</th><th class="num">Сума</th></tr></thead>
+            <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
             <tbody>
               ${order.items.map((i) => `
                 <tr data-testid="admin-order-item">
-                  <td>${esc(i.product_name)}${i.product_id ? "" : ` <span class="muted small">(товар видалено)</span>`}</td>
+                  <td>${esc(i.product_name)}${i.product_id ? "" : ` <span class="muted small">(product deleted)</span>`}</td>
                   <td class="num">${moneyTag(i.unit_price, "item-price")}</td>
                   <td class="num">${i.quantity}</td>
                   <td class="num">${moneyTag(i.line_total, "item-total")}</td>
                 </tr>`).join("")}
             </tbody>
-            <tfoot><tr><th colspan="3">Разом</th><th class="num">${moneyTag(order.total, "order-total")}</th></tr></tfoot>
+            <tfoot><tr><th colspan="3">Total</th><th class="num">${moneyTag(order.total, "order-total")}</th></tr></tfoot>
           </table>
         </div>
       </section>
 
       <aside class="order-side">
         <section class="panel">
-          <header class="panel-head"><h2>Статус</h2>${statusBadge(order.status)}</header>
+          <header class="panel-head"><h2>Status</h2>${statusBadge(order.status)}</header>
           ${NEXT[order.status].length ? `
             <div class="status-actions">
               ${NEXT[order.status].map((s) => `
                 <button class="btn ${s === "cancelled" ? "btn-danger" : "btn-buy"}" type="button" data-to="${s}" data-testid="order-action-${s}">${ACTION_LABELS[s]}</button>`).join("")}
             </div>
-            <p class="muted small">Клієнт отримає лист про зміну статусу.${order.status === "pending" ? " Неоплачені замовлення скасовуються автоматично." : ""}</p>`
-            : `<p class="muted">Замовлення закрите.${order.cancel_reason ? ` Причина: ${esc(order.cancel_reason)}.` : ""}</p>`}
+            <p class="muted small">The customer gets an email about the status change.${order.status === "pending" ? " Unpaid orders are cancelled automatically." : ""}</p>`
+            : `<p class="muted">This order is closed.${order.cancel_reason ? ` Reason: ${esc(order.cancel_reason)}.` : ""}</p>`}
         </section>
         <section class="panel">
-          <h2>Покупець</h2>
+          <h2>Customer</h2>
           <dl class="facts">
-            <dt>Ім'я</dt><dd data-testid="admin-order-name">${esc(order.contact_name)}</dd>
-            <dt>Телефон</dt><dd><a href="tel:${esc(order.phone)}">${esc(order.phone)}</a></dd>
+            <dt>Name</dt><dd data-testid="admin-order-name">${esc(order.contact_name)}</dd>
+            <dt>Phone</dt><dd><a href="tel:${esc(order.phone)}">${esc(order.phone)}</a></dd>
             <dt>Email</dt><dd data-testid="admin-order-email">${email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : "—"}</dd>
-            <dt>Доставка</dt><dd>${esc(order.shipping_address)}</dd>
+            <dt>Delivery</dt><dd>${esc(order.shipping_address)}</dd>
           </dl>
         </section>
       </aside>
@@ -142,10 +142,10 @@ export async function adminOrder(view, id) {
 
   view.querySelectorAll("[data-to]").forEach((button) => button.addEventListener("click", async () => {
     const to = button.dataset.to;
-    if (to === "cancelled" && !(await confirmDialog("Скасувати замовлення? Товари повернуться на склад.", { ok: "Скасувати замовлення" }))) return;
+    if (to === "cancelled" && !(await confirmDialog("Cancel this order? The items will go back to stock.", { ok: "Cancel order" }))) return;
     try {
       await api(`/orders/${order.id}/status`, { method: "PATCH", body: { status: to } });
-      flash(`Статус: ${STATUS_LABELS[to]}.`, "ok");
+      flash(`Status: ${STATUS_LABELS[to]}.`, "ok");
       window.dispatchEvent(new Event("app:rerender"));
     } catch (err) {
       flash(err.message, "error");

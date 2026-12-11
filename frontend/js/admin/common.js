@@ -6,27 +6,27 @@ import { esc, queryString } from "../ui.js";
 export const PAGE_SIZE = 20;
 
 const SECTIONS = [
-  ["", "Огляд", "dashboard"],
-  ["products", "Товари", "box"],
-  ["categories", "Категорії", "layers"],
-  ["brands", "Бренди", "tag"],
-  ["attributes", "Характеристики", "list"],
-  ["orders", "Замовлення", "orders"],
-  ["reviews", "Відгуки", "comment"],
-  ["users", "Клієнти", "users"],
-  ["import", "Імпорт / експорт", "file"],
+  ["", "Overview", "dashboard"],
+  ["products", "Products", "box"],
+  ["categories", "Categories", "layers"],
+  ["brands", "Brands", "tag"],
+  ["attributes", "Characteristics", "list"],
+  ["orders", "Orders", "orders"],
+  ["reviews", "Reviews", "comment"],
+  ["users", "Customers", "users"],
+  ["import", "Import / export", "file"],
 ];
 
 // Wraps a screen in the admin layout. `section` is the sidebar item to highlight.
 export function adminLayout(section, content) {
   return `
     <div class="admin" data-testid="admin">
-      <nav class="admin-nav" aria-label="Адмінка" data-testid="admin-nav">
-        <p class="admin-nav-title">Адмінка</p>
+      <nav class="admin-nav" aria-label="Admin" data-testid="admin-nav">
+        <p class="admin-nav-title">Admin</p>
         ${SECTIONS.map(([key, label, ic]) => `
           <a href="#/admin${key ? `/${key}` : ""}" data-testid="admin-nav-${key || "dashboard"}"
             ${key === section ? 'aria-current="page"' : ""}>${icon(ic)}<span>${label}</span></a>`).join("")}
-        <a href="#/" class="admin-nav-back" data-testid="admin-nav-shop">${icon("arrowLeft")}<span>До магазину</span></a>
+        <a href="#/" class="admin-nav-back" data-testid="admin-nav-shop">${icon("arrowLeft")}<span>Back to shop</span></a>
       </nav>
       <div class="admin-main">${content}</div>
     </div>`;
@@ -58,7 +58,7 @@ export function adminPager(total, page, basePath, params) {
     parts.push(`<a href="${link(n)}" data-testid="admin-page" data-page="${n}" ${n === page ? 'aria-current="page"' : ""}>${n}</a>`);
     prev = n;
   }
-  return `<nav class="pager admin-pager" aria-label="Сторінки" data-testid="admin-pager">${parts.join("")}</nav>`;
+  return `<nav class="pager admin-pager" aria-label="Pages" data-testid="admin-pager">${parts.join("")}</nav>`;
 }
 
 export function pageFromParams(params) {
@@ -77,7 +77,7 @@ export function bindFilterForm(form, basePath) {
 }
 
 // Native <dialog>: resolves true on confirm, false on cancel/Escape
-export function confirmDialog(message, { ok = "Видалити", danger = true } = {}) {
+export function confirmDialog(message, { ok = "Delete", danger = true } = {}) {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "confirm";
@@ -87,7 +87,7 @@ export function confirmDialog(message, { ok = "Видалити", danger = true 
         <p>${esc(message)}</p>
         <div class="form-row">
           <button class="btn ${danger ? "btn-danger" : "btn-buy"}" value="ok" data-testid="confirm-ok">${esc(ok)}</button>
-          <button class="btn btn-ghost" value="cancel" data-testid="confirm-cancel">Скасувати</button>
+          <button class="btn btn-ghost" value="cancel" data-testid="confirm-cancel">Cancel</button>
         </div>
       </form>`;
     document.body.append(dialog);
@@ -130,14 +130,14 @@ export function autoSlug(nameInput, slugInput) {
 }
 
 export const dateTime = (iso) =>
-  new Date(iso).toLocaleString("uk-UA", { dateStyle: "medium", timeStyle: "short" });
+  new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
 
 export const STATUS_LABELS = {
-  pending: "Очікує оплати",
-  paid: "Оплачено",
-  shipped: "Відправлено",
-  completed: "Виконано",
-  cancelled: "Скасовано",
+  pending: "Awaiting payment",
+  paid: "Paid",
+  shipped: "Shipped",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 export const statusBadge = (status) =>

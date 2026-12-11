@@ -25,10 +25,10 @@ const STOCK_FILTERS = {
   low: { max_stock: LOW_STOCK },
 };
 const SORTS = [
-  ["newest", "Спершу нові"],
-  ["name", "За назвою"],
-  ["price_asc", "Дешевші"],
-  ["price_desc", "Дорожчі"],
+  ["newest", "Newest first"],
+  ["name", "By name"],
+  ["price_asc", "Cheapest"],
+  ["price_desc", "Most expensive"],
 ];
 
 // ---------- List ----------
@@ -36,7 +36,7 @@ const SORTS = [
 function productRow(p) {
   return `
     <tr data-testid="admin-product-row" data-id="${p.id}" data-slug="${esc(p.slug)}" data-active="${p.is_active}">
-      <td><input type="checkbox" class="row-check" value="${p.id}" aria-label="Вибрати «${esc(p.name)}»" data-testid="row-select"></td>
+      <td><input type="checkbox" class="row-check" value="${p.id}" aria-label="Select “${esc(p.name)}”" data-testid="row-select"></td>
       <td class="thumb-cell">${productImage(p, "admin-thumb")}</td>
       <td class="name-cell">
         <a href="#/admin/products/${esc(p.slug)}" data-testid="admin-product-link">${esc(p.name)}</a>
@@ -45,23 +45,23 @@ function productRow(p) {
       <td class="muted">${esc(p.category.name)}</td>
       <td class="num">
         <input class="inline-input" type="number" min="0.01" step="0.01" value="${esc(p.price)}"
-          data-field="price" data-testid="inline-price" aria-label="Ціна">
+          data-field="price" data-testid="inline-price" aria-label="Price">
         ${p.old_price ? `<s class="muted small">${money(p.old_price)}</s>` : ""}
       </td>
       <td class="num">
         <input class="inline-input inline-stock" type="number" min="0" step="1" value="${p.stock}"
-          data-field="stock" data-testid="inline-stock" aria-label="Залишок"
+          data-field="stock" data-testid="inline-stock" aria-label="Stock"
           data-level="${p.stock === 0 ? "out" : p.stock <= LOW_STOCK ? "low" : "ok"}">
       </td>
       <td>
-        <label class="toggle" title="${p.is_active ? "Показується в магазині" : "Прихований"}">
+        <label class="toggle" title="${p.is_active ? "Shown in the shop" : "Hidden"}">
           <input type="checkbox" data-field="is_active" data-testid="inline-active" ${p.is_active ? "checked" : ""}>
-          <span>${p.is_active ? "У продажу" : "Прихований"}</span>
+          <span>${p.is_active ? "On sale" : "Hidden"}</span>
         </label>
       </td>
       <td class="row-actions">
-        <a class="btn-icon btn-ghost" href="#/product/${esc(p.slug)}" target="_blank" rel="noopener" title="Відкрити на сайті" data-testid="admin-product-view">${icon("external")}</a>
-        <a class="btn-icon btn-ghost" href="#/admin/products/${esc(p.slug)}" title="Редагувати" data-testid="admin-product-edit">${icon("edit")}</a>
+        <a class="btn-icon btn-ghost" href="#/product/${esc(p.slug)}" target="_blank" rel="noopener" title="Open on site" data-testid="admin-product-view">${icon("external")}</a>
+        <a class="btn-icon btn-ghost" href="#/admin/products/${esc(p.slug)}" title="Edit" data-testid="admin-product-edit">${icon("edit")}</a>
       </td>
     </tr>`;
 }
@@ -87,52 +87,52 @@ export async function adminProducts(view, params) {
   const [result, tree] = await Promise.all([api(`/products?${query}`), api("/categories/tree")]);
 
   view.innerHTML = adminLayout("products", `
-    ${adminHead("Товари", `
-      <a class="btn btn-buy" href="#/admin/products/new" data-testid="admin-product-new">${icon("plus")} Додати товар</a>`)}
+    ${adminHead("Products", `
+      <a class="btn btn-buy" href="#/admin/products/new" data-testid="admin-product-new">${icon("plus")} Add product</a>`)}
 
     <form class="admin-filters" data-testid="admin-product-filters">
-      <input type="search" name="q" value="${esc(f.q)}" placeholder="Назва, slug або бренд" aria-label="Пошук" data-testid="admin-product-search">
-      <select name="category" aria-label="Категорія" data-testid="admin-filter-category">
-        <option value="">Усі категорії</option>
+      <input type="search" name="q" value="${esc(f.q)}" placeholder="Name, slug or brand" aria-label="Search" data-testid="admin-product-search">
+      <select name="category" aria-label="Category" data-testid="admin-filter-category">
+        <option value="">All categories</option>
         ${categoryOptions(tree, f.category, { by: "slug" })}
       </select>
-      <select name="visibility" aria-label="Видимість" data-testid="admin-filter-visibility">
-        <option value="all" ${f.visibility === "all" ? "selected" : ""}>Усі</option>
-        <option value="active" ${f.visibility === "active" ? "selected" : ""}>У продажу</option>
-        <option value="hidden" ${f.visibility === "hidden" ? "selected" : ""}>Приховані</option>
+      <select name="visibility" aria-label="Visibility" data-testid="admin-filter-visibility">
+        <option value="all" ${f.visibility === "all" ? "selected" : ""}>All</option>
+        <option value="active" ${f.visibility === "active" ? "selected" : ""}>On sale</option>
+        <option value="hidden" ${f.visibility === "hidden" ? "selected" : ""}>Hidden</option>
       </select>
-      <select name="stock" aria-label="Залишок" data-testid="admin-filter-stock">
-        <option value="">Будь-який залишок</option>
-        <option value="in" ${f.stock === "in" ? "selected" : ""}>Є на складі</option>
-        <option value="low" ${f.stock === "low" ? "selected" : ""}>Мало (≤ ${LOW_STOCK})</option>
-        <option value="out" ${f.stock === "out" ? "selected" : ""}>Немає</option>
+      <select name="stock" aria-label="Stock" data-testid="admin-filter-stock">
+        <option value="">Any stock</option>
+        <option value="in" ${f.stock === "in" ? "selected" : ""}>In stock</option>
+        <option value="low" ${f.stock === "low" ? "selected" : ""}>Low (≤ ${LOW_STOCK})</option>
+        <option value="out" ${f.stock === "out" ? "selected" : ""}>Out of stock</option>
       </select>
-      <select name="sort" aria-label="Сортування" data-testid="admin-filter-sort">
+      <select name="sort" aria-label="Sort" data-testid="admin-filter-sort">
         ${SORTS.map(([v, l]) => `<option value="${v}" ${f.sort === v ? "selected" : ""}>${l}</option>`).join("")}
       </select>
-      <button class="btn" type="submit">Знайти</button>
+      <button class="btn" type="submit">Search</button>
     </form>
 
     <div class="bulk-bar" data-testid="bulk-bar" hidden>
       <span data-testid="bulk-count"></span>
-      <button class="btn btn-small" type="button" data-bulk="show" data-testid="bulk-show">${icon("eye")} Показати</button>
-      <button class="btn btn-small" type="button" data-bulk="hide" data-testid="bulk-hide">${icon("eye-off")} Приховати</button>
-      <button class="btn btn-small btn-danger" type="button" data-bulk="delete" data-testid="bulk-delete">${icon("trash")} Видалити</button>
+      <button class="btn btn-small" type="button" data-bulk="show" data-testid="bulk-show">${icon("eye")} Show</button>
+      <button class="btn btn-small" type="button" data-bulk="hide" data-testid="bulk-hide">${icon("eye-off")} Hide</button>
+      <button class="btn btn-small btn-danger" type="button" data-bulk="delete" data-testid="bulk-delete">${icon("trash")} Delete</button>
     </div>
 
-    <p class="muted" data-testid="admin-result-count" data-total="${result.total}">Знайдено: ${result.total}</p>
+    <p class="muted" data-testid="admin-result-count" data-total="${result.total}">Found: ${result.total}</p>
     ${result.items.length ? `
       <div class="table-wrap">
         <table class="table products-table" data-testid="admin-products">
           <thead><tr>
-            <th><input type="checkbox" data-testid="select-all" aria-label="Вибрати всі"></th>
-            <th></th><th>Товар</th><th>Категорія</th><th class="num">Ціна, грн</th><th class="num">Залишок</th><th>Статус</th><th></th>
+            <th><input type="checkbox" data-testid="select-all" aria-label="Select all"></th>
+            <th></th><th>Product</th><th>Category</th><th class="num">Price, UAH</th><th class="num">Stock</th><th>Status</th><th></th>
           </tr></thead>
           <tbody>${result.items.map(productRow).join("")}</tbody>
         </table>
       </div>
       ${adminPager(result.total, page, "/admin/products", params)}`
-      : `<div class="empty" data-testid="empty-state"><p>Нічого не знайдено.</p><a class="btn" href="#/admin/products">Скинути фільтри</a></div>`}`);
+      : `<div class="empty" data-testid="empty-state"><p>Nothing found.</p><a class="btn" href="#/admin/products">Clear filters</a></div>`}`);
 
   bindFilterForm(view.querySelector("[data-testid=admin-product-filters]"), "/admin/products");
   bindInlineEdits(view, result.items);
@@ -154,11 +154,11 @@ function bindInlineEdits(view, items) {
           const updated = await api(`/products/${product.id}`, { method: "PATCH", body: { [field]: value } });
           Object.assign(product, updated);
           row.dataset.active = updated.is_active;
-          if (field === "is_active") input.nextElementSibling.textContent = updated.is_active ? "У продажу" : "Прихований";
+          if (field === "is_active") input.nextElementSibling.textContent = updated.is_active ? "On sale" : "Hidden";
           if (field === "stock") input.dataset.level = updated.stock === 0 ? "out" : updated.stock <= LOW_STOCK ? "low" : "ok";
           row.classList.add("saved");
           setTimeout(() => row.classList.remove("saved"), 900);
-          flash(`«${product.name}»: збережено.`, "ok");
+          flash(`“${product.name}”: saved.`, "ok");
         } catch (err) {
           // Put the last saved value back so the table never lies
           if (field === "is_active") input.checked = product.is_active;
@@ -185,7 +185,7 @@ function bindBulk(view) {
   const update = () => {
     const n = selected().length;
     bar.hidden = n === 0;
-    bar.querySelector("[data-testid=bulk-count]").textContent = `Вибрано: ${n}`;
+    bar.querySelector("[data-testid=bulk-count]").textContent = `Selected: ${n}`;
     if (all) all.checked = n > 0 && n === checks().length;
   };
   all?.addEventListener("change", () => { checks().forEach((c) => { c.checked = all.checked; }); update(); });
@@ -194,7 +194,7 @@ function bindBulk(view) {
   bar.querySelectorAll("[data-bulk]").forEach((button) => button.addEventListener("click", async () => {
     const ids = selected();
     const action = button.dataset.bulk;
-    if (action === "delete" && !(await confirmDialog(`Видалити ${ids.length} товар(ів)? Фото теж видаляться. Замовлення залишаться в історії.`))) return;
+    if (action === "delete" && !(await confirmDialog(`Delete ${ids.length} product(s)? Their photos will be deleted too. Orders stay in the history.`))) return;
     let failed = 0;
     for (const id of ids) {
       try {
@@ -205,7 +205,7 @@ function bindBulk(view) {
       }
     }
     invalidateCatalogMeta();
-    flash(failed ? `Готово, але ${failed} не вдалося змінити.` : "Готово.", failed ? "error" : "ok");
+    flash(failed ? `Done, but ${failed} couldn't be changed.` : "Done.", failed ? "error" : "ok");
     window.dispatchEvent(new Event("app:rerender")); // reload the list, keep the flash
   }));
 }
@@ -219,12 +219,12 @@ function specInputs(attributes, specs) {
   return sorted.map((a) => {
     const value = specs[a.code];
     const isBool = typeof value === "boolean";
-    const shown = isBool ? (value ? "так" : "ні") : value ?? "";
+    const shown = isBool ? (value ? "yes" : "no") : value ?? "";
     return `
       <label class="spec-field" data-testid="spec-field" data-code="${esc(a.code)}">
         <span>${esc(a.name)}${a.unit ? ` <span class="hint">${esc(a.unit)}</span>` : ""}</span>
         <input name="spec.${esc(a.code)}" value="${esc(shown)}" data-testid="spec-input" data-code="${esc(a.code)}"
-          placeholder="${isBool ? "так / ні" : "—"}" autocomplete="off">
+          placeholder="${isBool ? "yes / no" : "—"}" autocomplete="off">
       </label>`;
   }).join("");
 }
@@ -233,8 +233,8 @@ function specInputs(attributes, specs) {
 function parseSpec(raw) {
   const value = raw.trim();
   const low = value.toLowerCase();
-  if (["так", "true"].includes(low)) return true;
-  if (["ні", "false"].includes(low)) return false;
+  if (["yes", "true"].includes(low)) return true;
+  if (["no", "false"].includes(low)) return false;
   if (/^-?\d+$/.test(value)) return Number(value);
   if (/^-?\d+[.,]\d+$/.test(value)) return Number(value.replace(",", "."));
   return value;
@@ -242,24 +242,24 @@ function parseSpec(raw) {
 
 function imagesBlock(product) {
   if (!product) {
-    return `<p class="muted" data-testid="images-after-save">Фото можна додати одразу після збереження товару.</p>`;
+    return `<p class="muted" data-testid="images-after-save">You can add photos right after saving the product.</p>`;
   }
   return `
     <ul class="image-grid" data-testid="admin-images">
       ${product.images.map((img, i) => `
         <li class="image-tile" data-testid="admin-image" data-id="${img.id}">
           <img src="${esc(img.url)}" alt="">
-          ${i === 0 ? `<span class="badge image-main" data-testid="image-main">Головне</span>` : ""}
+          ${i === 0 ? `<span class="badge image-main" data-testid="image-main">Main</span>` : ""}
           <div class="image-tools">
-            <button type="button" class="btn-icon" data-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Лівіше" data-testid="image-left">${icon("arrowLeft")}</button>
-            <button type="button" class="btn-icon" data-move="1" ${i === product.images.length - 1 ? "disabled" : ""} aria-label="Правіше" data-testid="image-right">${icon("chevron")}</button>
-            <button type="button" class="btn-icon btn-danger-ghost" data-delete aria-label="Видалити фото" data-testid="image-delete">${icon("trash")}</button>
+            <button type="button" class="btn-icon" data-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Move left" data-testid="image-left">${icon("arrowLeft")}</button>
+            <button type="button" class="btn-icon" data-move="1" ${i === product.images.length - 1 ? "disabled" : ""} aria-label="Move right" data-testid="image-right">${icon("chevron")}</button>
+            <button type="button" class="btn-icon btn-danger-ghost" data-delete aria-label="Delete photo" data-testid="image-delete">${icon("trash")}</button>
           </div>
         </li>`).join("")}
       <li>
         <label class="dropzone" data-testid="image-dropzone">
           ${icon("upload", "icon icon-lg")}
-          <span><strong>Додати фото</strong><br><span class="muted small">JPEG, PNG, WebP до 5 МБ<br>перетягніть або натисніть</span></span>
+          <span><strong>Add photos</strong><br><span class="muted small">JPEG, PNG, WebP up to 5 MB<br>drag and drop or click</span></span>
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-testid="image-input" hidden>
         </label>
       </li>
@@ -279,77 +279,77 @@ export async function adminProductForm(view, slug) {
     api("/attributes"),
   ]);
   if (product === undefined) {
-    view.innerHTML = adminLayout("products", `<div class="empty" data-testid="empty-state"><p>Такого товару немає.</p><a class="btn" href="#/admin/products">До списку</a></div>`);
+    view.innerHTML = adminLayout("products", `<div class="empty" data-testid="empty-state"><p>No such product.</p><a class="btn" href="#/admin/products">Back to list</a></div>`);
     return;
   }
   const p = product ?? { name: "", slug: "", description: "", price: "", old_price: null, stock: 0, is_active: true, specs: {}, brand: null, category: null, images: [] };
 
   view.innerHTML = adminLayout("products", `
-    <a class="back-link" href="#/admin/products" data-testid="back-to-products">${icon("arrowLeft", "icon icon-xs")} Усі товари</a>
-    ${adminHead(isNew ? "Новий товар" : esc(p.name), isNew ? "" : `
-      <a class="btn" href="#/product/${esc(p.slug)}" target="_blank" rel="noopener" data-testid="product-preview">${icon("external")} На сайті</a>
-      <a class="btn" href="#/admin/products/new?copy=${esc(p.slug)}" data-testid="product-duplicate">Дублювати</a>
-      <button class="btn btn-danger" type="button" data-testid="product-delete">${icon("trash")} Видалити</button>`)}
+    <a class="back-link" href="#/admin/products" data-testid="back-to-products">${icon("arrowLeft", "icon icon-xs")} All products</a>
+    ${adminHead(isNew ? "New product" : esc(p.name), isNew ? "" : `
+      <a class="btn" href="#/product/${esc(p.slug)}" target="_blank" rel="noopener" data-testid="product-preview">${icon("external")} View on site</a>
+      <a class="btn" href="#/admin/products/new?copy=${esc(p.slug)}" data-testid="product-duplicate">Duplicate</a>
+      <button class="btn btn-danger" type="button" data-testid="product-delete">${icon("trash")} Delete</button>`)}
 
     <form class="product-form" data-testid="product-form" novalidate>
       <div class="form-main">
         <section class="panel">
-          <h2>Основне</h2>
-          <label>Назва <input name="name" required maxlength="200" value="${esc(p.name)}" data-testid="pf-name"></label>
-          <label>Slug <span class="hint">адреса сторінки: /product/<b data-testid="pf-slug-preview">${esc(p.slug || "…")}</b></span>
+          <h2>Basics</h2>
+          <label>Name <input name="name" required maxlength="200" value="${esc(p.name)}" data-testid="pf-name"></label>
+          <label>Slug <span class="hint">page address: /product/<b data-testid="pf-slug-preview">${esc(p.slug || "…")}</b></span>
             <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="120" value="${esc(p.slug)}" data-testid="pf-slug">
           </label>
-          <label>Опис <span class="hint">порожній рядок = новий абзац</span>
+          <label>Description <span class="hint">empty line = new paragraph</span>
             <textarea name="description" rows="8" maxlength="10000" data-testid="pf-description">${esc(p.description)}</textarea>
           </label>
         </section>
 
         <section class="panel">
-          <h2>Фото</h2>
+          <h2>Photos</h2>
           <div data-slot="images">${imagesBlock(product)}</div>
         </section>
 
         <section class="panel">
           <header class="panel-head">
-            <h2>Характеристики</h2>
-            <a href="#/admin/attributes" class="small">Довідник характеристик</a>
+            <h2>Characteristics</h2>
+            <a href="#/admin/attributes" class="small">Characteristics reference</a>
           </header>
-          <p class="muted small">Числа пишіть без одиниць (16, а не «16 ГБ»): тоді працюють фільтри. Для так/ні пишіть «так» або «ні». Порожнє поле — характеристики в товара немає.</p>
+          <p class="muted small">Write numbers without units (16, not “16 GB”) so filters work. For yes/no values write “yes” or “no”. An empty field means the product doesn't have this characteristic.</p>
           <div class="spec-grid" data-testid="pf-specs">${specInputs(attributes, p.specs)}</div>
         </section>
       </div>
 
       <aside class="form-side">
         <section class="panel">
-          <h2>Публікація</h2>
+          <h2>Publishing</h2>
           <label class="toggle toggle-lg">
             <input type="checkbox" name="is_active" ${p.is_active ? "checked" : ""} data-testid="pf-active">
-            <span>Показувати в магазині</span>
+            <span>Show in the shop</span>
           </label>
-          <button class="btn btn-buy btn-block btn-lg" type="submit" data-testid="pf-save">${isNew ? "Створити товар" : "Зберегти"}</button>
-          ${isNew ? "" : `<p class="muted small">Оновлено ${new Date(p.updated_at).toLocaleString("uk-UA")}</p>`}
+          <button class="btn btn-buy btn-block btn-lg" type="submit" data-testid="pf-save">${isNew ? "Create product" : "Save"}</button>
+          ${isNew ? "" : `<p class="muted small">Updated ${new Date(p.updated_at).toLocaleString("en-US")}</p>`}
         </section>
 
         <section class="panel">
-          <h2>Ціна і склад</h2>
-          <label>Ціна, грн <input name="price" type="number" min="0.01" step="0.01" required value="${esc(p.price)}" data-testid="pf-price"></label>
-          <label>Стара ціна, грн <span class="hint">перекреслена; для знижки</span>
+          <h2>Price and stock</h2>
+          <label>Price, UAH <input name="price" type="number" min="0.01" step="0.01" required value="${esc(p.price)}" data-testid="pf-price"></label>
+          <label>Old price, UAH <span class="hint">struck through; for discounts</span>
             <input name="old_price" type="number" min="0.01" step="0.01" value="${esc(p.old_price ?? "")}" data-testid="pf-old-price">
           </label>
           <p class="muted small" data-testid="pf-discount"></p>
-          <label>Залишок, шт. <input name="stock" type="number" min="0" step="1" required value="${p.stock}" data-testid="pf-stock"></label>
+          <label>Stock, pcs <input name="stock" type="number" min="0" step="1" required value="${p.stock}" data-testid="pf-stock"></label>
         </section>
 
         <section class="panel">
-          <h2>Каталог</h2>
-          <label>Категорія
+          <h2>Catalog</h2>
+          <label>Category
             <select name="category_id" required data-testid="pf-category">
-              ${categoryOptions(tree, p.category?.id, { empty: "Оберіть категорію" })}
+              ${categoryOptions(tree, p.category?.id, { empty: "Choose a category" })}
             </select>
           </label>
-          <label>Бренд
+          <label>Brand
             <select name="brand_id" data-testid="pf-brand">
-              <option value="">Без бренду</option>
+              <option value="">No brand</option>
               ${brands.map((b) => `<option value="${b.id}" ${p.brand?.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
             </select>
           </label>
@@ -372,8 +372,8 @@ export async function adminProductForm(view, slug) {
     const price = Number(form.elements.price.value);
     const old = Number(form.elements.old_price.value);
     discount.textContent = old && price && old > price
-      ? `Знижка −${Math.round((1 - price / old) * 100)}%, покупець бачить ${money(old)} → ${money(price)}`
-      : old && price ? "Стара ціна має бути більшою за нову." : "";
+      ? `Discount −${Math.round((1 - price / old) * 100)}%, the customer sees ${money(old)} → ${money(price)}`
+      : old && price ? "The old price must be higher than the new one." : "";
     discount.dataset.invalid = String(Boolean(old && price && old <= price));
   };
   form.elements.price.addEventListener("input", syncDiscount);
@@ -385,7 +385,7 @@ export async function adminProductForm(view, slug) {
   if (isNew && copyFrom) {
     try {
       const src = await api(`/products/${encodeURIComponent(copyFrom)}`);
-      nameInput.value = `${src.name} (копія)`;
+      nameInput.value = `${src.name} (copy)`;
       slugInput.value = slugify(`${src.slug}-copy`);
       form.elements.description.value = src.description;
       form.elements.price.value = src.price;
@@ -428,10 +428,10 @@ export async function adminProductForm(view, slug) {
           : await api(`/products/${product.id}`, { method: "PATCH", body });
         invalidateCatalogMeta();
         if (isNew) {
-          flash("Товар створено. Тепер додайте фото.", "ok");
+          flash("Product created. Now add some photos.", "ok");
           location.hash = `#/admin/products/${saved.slug}`;
         } else {
-          flash("Збережено.", "ok");
+          flash("Saved.", "ok");
           if (saved.slug !== slug) location.hash = `#/admin/products/${saved.slug}`;
           else {
             Object.assign(product, saved);
@@ -445,11 +445,11 @@ export async function adminProductForm(view, slug) {
   });
 
   view.querySelector("[data-testid=product-delete]")?.addEventListener("click", async () => {
-    if (!(await confirmDialog(`Видалити «${product.name}»? Фото теж видаляться. Замовлення з ним залишаться в історії.`))) return;
+    if (!(await confirmDialog(`Delete “${product.name}”? Its photos will be deleted too. Orders with it stay in the history.`))) return;
     try {
       await api(`/products/${product.id}`, { method: "DELETE" });
       invalidateCatalogMeta();
-      flash("Товар видалено.", "ok");
+      flash("Product deleted.", "ok");
       location.hash = "#/admin/products";
     } catch (err) {
       flash(err.message, "error");
@@ -471,7 +471,7 @@ function bindImages(slot, product) {
   const upload = async (files) => {
     const list = [...files];
     for (const [i, file] of list.entries()) {
-      status.textContent = `Завантаження ${i + 1} з ${list.length}: ${file.name}…`;
+      status.textContent = `Uploading ${i + 1} of ${list.length}: ${file.name}…`;
       const form = new FormData();
       form.append("file", file);
       try {
@@ -481,7 +481,7 @@ function bindImages(slot, product) {
       }
     }
     rerender();
-    slot.querySelector("[data-testid=upload-status]").textContent = `Фото: ${product.images.length} з 10.`;
+    slot.querySelector("[data-testid=upload-status]").textContent = `Photos: ${product.images.length} of 10.`;
   };
 
   const input = slot.querySelector("[data-testid=image-input]");
@@ -511,12 +511,12 @@ function bindImages(slot, product) {
       }
     }));
     tile.querySelector("[data-delete]").addEventListener("click", async () => {
-      if (!(await confirmDialog("Видалити це фото?"))) return;
+      if (!(await confirmDialog("Delete this photo?"))) return;
       try {
         await api(`/products/${product.id}/images/${id}`, { method: "DELETE" });
         product.images = product.images.filter((img) => img.id !== id);
         rerender();
-        flash("Фото видалено.", "ok");
+        flash("Photo deleted.", "ok");
       } catch (err) {
         flash(err.message, "error");
       }

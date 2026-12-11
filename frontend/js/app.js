@@ -46,7 +46,7 @@ function showBranch(slug, tree) {
       ${node.children.map((c) => `
         <a href="#/c/${esc(c.slug)}" data-testid="menu-child" data-slug="${esc(c.slug)}">
           <span class="tile-icon">${icon(c.icon)}</span>
-          <span><strong>${esc(c.name)}</strong><small>${c.product_count} товар${plural(c.product_count, "", "и", "ів")}</small></span>
+          <span><strong>${esc(c.name)}</strong><small>${c.product_count} product${plural(c.product_count, "", "s")}</small></span>
         </a>`).join("")}
     </div>`;
 }
@@ -119,10 +119,10 @@ async function render() {
     if (route) {
       await route[1](target, path.match(route[0]), params);
     } else {
-      target.innerHTML = emptyState("Сторінку не знайдено.", `<a class="btn" href="#/">На головну</a>`);
+      target.innerHTML = emptyState("Page not found.", `<a class="btn" href="#/">Back to home</a>`);
     }
   } catch (err) {
-    target.innerHTML = `<div class="empty" data-testid="load-error">Не вдалося завантажити сторінку: ${esc(err.message)}</div>`;
+    target.innerHTML = `<div class="empty" data-testid="load-error">Couldn't load the page: ${esc(err.message)}</div>`;
   }
 
   if (ticket !== latestRender) return; // a newer navigation owns the page now

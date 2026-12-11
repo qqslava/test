@@ -38,8 +38,8 @@ BASE_COLUMNS = [
 ]
 SPEC_PREFIX = "spec."
 MAX_ROWS = 5000
-TRUE = {"true", "1", "yes", "так"}
-FALSE = {"false", "0", "no", "ні"}
+TRUE = {"true", "1", "yes"}
+FALSE = {"false", "0", "no"}
 
 
 # --- Export ---

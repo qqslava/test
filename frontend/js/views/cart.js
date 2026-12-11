@@ -6,8 +6,8 @@ import { refreshCartCount, requireLogin, session } from "../session.js";
 import { emptyState, esc, flash, money, moneyTag, productImage } from "../ui.js";
 
 const ISSUE_TEXT = {
-  unavailable: "Товар більше не продається — приберіть його з кошика.",
-  insufficient_stock: "Стільки немає на складі — зменшіть кількість.",
+  unavailable: "This product is no longer sold — remove it from your cart.",
+  insufficient_stock: "Not enough in stock — lower the quantity.",
 };
 
 export async function viewCart(view) {
@@ -15,8 +15,8 @@ export async function viewCart(view) {
   const cart = await api("/cart");
 
   if (!cart.items.length) {
-    view.innerHTML = `<h1 class="page-title">Кошик</h1>
-      ${emptyState("Кошик порожній. Додайте щось із каталогу — він на вас чекає.", `<a class="btn btn-buy" href="#/">До каталогу</a>`)}`;
+    view.innerHTML = `<h1 class="page-title">Cart</h1>
+      ${emptyState("Your cart is empty. Add something from the catalog — it’s waiting for you.", `<a class="btn btn-buy" href="#/">Go to catalog</a>`)}`;
     return;
   }
 
@@ -28,43 +28,43 @@ export async function viewCart(view) {
         ${p ? `<a href="#/product/${esc(p.slug)}" class="cart-thumb" data-testid="cart-line-image">${productImage({ name: p.name, images: p.image_url ? [{ url: p.image_url }] : [] }, "thumb")}</a>`
           : `<div class="cart-thumb">${icon("box", "icon icon-xl")}</div>`}
         <div class="cart-line-info">
-          ${p ? `<a href="#/product/${esc(p.slug)}" class="cart-line-name" data-testid="cart-line-name">${esc(p.name)}</a>` : `<span class="cart-line-name">Товар видалено</span>`}
-          <span class="muted">${p ? `${money(p.price)} / шт.` : ""}</span>
+          ${p ? `<a href="#/product/${esc(p.slug)}" class="cart-line-name" data-testid="cart-line-name">${esc(p.name)}</a>` : `<span class="cart-line-name">Product removed</span>`}
+          <span class="muted">${p ? `${money(p.price)} each` : ""}</span>
           ${line.issue ? `<span class="issue" data-testid="line-issue">${ISSUE_TEXT[line.issue]}</span>` : ""}
         </div>
         <input class="qty" type="number" min="1" max="${max}" value="${line.quantity}"
-          aria-label="Кількість" data-testid="line-qty" ${p ? "" : "disabled"}>
+          aria-label="Quantity" data-testid="line-qty" ${p ? "" : "disabled"}>
         ${moneyTag(line.line_total, "line-total", "line-total")}
-        <button class="btn-icon btn-ghost" type="button" data-testid="line-remove" aria-label="Прибрати з кошика">${icon("close")}</button>
+        <button class="btn-icon btn-ghost" type="button" data-testid="line-remove" aria-label="Remove from cart">${icon("close")}</button>
       </li>`;
   }).join("");
 
   view.innerHTML = `
-    <h1 class="page-title">Кошик</h1>
+    <h1 class="page-title">Cart</h1>
     <div class="checkout">
       <ul class="cart-lines">${lines}</ul>
 
       <aside class="summary">
         <div class="summary-total">
-          <span>Разом</span>
+          <span>Total</span>
           ${moneyTag(cart.total, "cart-total", "price price-xl")}
         </div>
         <form class="form" data-testid="checkout">
-          <h2>Доставка</h2>
-          <label>Отримувач
+          <h2>Delivery</h2>
+          <label>Recipient
             <input name="contact_name" autocomplete="name" required value="${esc(session.me?.full_name ?? "")}" data-testid="checkout-name">
           </label>
-          <label>Телефон <span class="hint">+380XXXXXXXXX</span>
+          <label>Phone <span class="hint">+380XXXXXXXXX</span>
             <input name="phone" type="tel" autocomplete="tel" required pattern="\\+380\\d{9}" placeholder="+380" data-testid="checkout-phone">
           </label>
-          <label>Місто і відділення Нової Пошти
+          <label>City and Nova Poshta branch
             <input name="shipping_address" required minlength="5" data-testid="checkout-address">
           </label>
           <button class="btn btn-buy btn-lg btn-block" type="submit" data-testid="checkout-submit" ${cart.can_checkout ? "" : "disabled"}>
-            Оформити замовлення
+            Place order
           </button>
-          ${cart.can_checkout ? "" : `<p class="issue" data-testid="checkout-blocked">Виправте позиції з позначками, щоб оформити замовлення.</p>`}
-          <p class="muted small">Оплата після підтвердження. Неоплачені замовлення скасовуються через 30 хвилин.</p>
+          ${cart.can_checkout ? "" : `<p class="issue" data-testid="checkout-blocked">Fix the flagged items to place the order.</p>`}
+          <p class="muted small">Pay after confirmation. Unpaid orders are cancelled after 30 minutes.</p>
         </form>
       </aside>
     </div>`;
@@ -97,7 +97,7 @@ export async function viewCart(view) {
     try {
       const order = await api("/orders", { method: "POST", body: data });
       await refreshCartCount();
-      flash(`Замовлення №${order.id} оформлено. Лист із деталями вже летить на пошту.`, "ok");
+      flash(`Order #${order.id} placed. An email with the details is on its way.`, "ok");
       location.hash = `#/orders/${order.id}`;
     } catch (err) {
       submit.disabled = false;

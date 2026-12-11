@@ -40,7 +40,12 @@ services:
     # SeaweedFS: self-hosted S3-compatible storage (MinIO CE stopped shipping images in 2025)
     image: chrislusf/seaweedfs:latest
     restart: unless-stopped
-    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+    # Small volumes and a high volume cap: every bucket is a collection that grabs up to 7
+    # volumes, and the default cap (8 volumes of 30 GB) runs out after one bucket, so
+    # uploads to a second bucket fail with "Not enough data nodes found" (503 in the API).
+    command: >
+      server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+      -master.volumeSizeLimitMB=1024 -volume.max=100
     volumes:
       - s3data:/data
       - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro

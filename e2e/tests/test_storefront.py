@@ -11,9 +11,9 @@ def search(page: Page, text: str) -> None:
 
 
 def checkout_form(page: Page, phone: str = "+380501234567") -> None:
-    page.get_by_test_id("checkout-name").fill("Тест Покупець")
+    page.get_by_test_id("checkout-name").fill("Test Customer")
     page.get_by_test_id("checkout-phone").fill(phone)
-    page.get_by_test_id("checkout-address").fill("Умань, відділення 1")
+    page.get_by_test_id("checkout-address").fill("Uman, branch 1")
 
 
 # --- Browsing as a guest ---
@@ -28,7 +28,7 @@ def test_guest_can_find_a_product(page: Page, make_product):
     rows = page.get_by_test_id("product-card")
     expect(rows).to_have_count(1)
     expect(rows.first).to_have_attribute("data-slug", product["slug"])
-    # data-amount is the raw API value; the visible text is locale-formatted ("1 500,00 грн")
+    # data-amount is the raw API value; the visible text is locale-formatted ("₴1,500")
     expect(rows.first.get_by_test_id("product-price")).to_have_attribute("data-amount", "1500.00")
 
 
@@ -61,7 +61,7 @@ def test_wrong_password_shows_a_clear_error(page: Page, customer):
     page.get_by_test_id("login-password").fill("not-the-password")
     page.get_by_test_id("login-submit").click()
 
-    expect(page.get_by_test_id("flash")).to_have_text("Невірний email або пароль.")
+    expect(page.get_by_test_id("flash")).to_have_text("Wrong email or password.")
     expect(page.get_by_test_id("user-email")).to_be_hidden()
 
 
@@ -97,7 +97,7 @@ def test_searching_right_after_registration_is_not_overridden(page: Page, make_p
         route.continue_()
     page.unroute("**/api/cart")
     # The flash is shown right before the redirect decision, so it marks "redirect done"
-    expect(page.get_by_test_id("flash")).to_have_text("Акаунт створено.")
+    expect(page.get_by_test_id("flash")).to_have_text("Account created.")
 
     expect(page).to_have_url(re.compile(r"#/search\?q="))
     expect(page.get_by_test_id("product-card")).to_have_count(1)
@@ -113,7 +113,7 @@ def test_full_purchase_journey(page: Page, make_product):
 
     # Register
     page.goto("/#/register")
-    page.get_by_test_id("register-name").fill("Тест Покупець")
+    page.get_by_test_id("register-name").fill("Test Customer")
     page.get_by_test_id("register-email").fill(email)
     page.get_by_test_id("register-password").fill(PASSWORD)
     page.get_by_test_id("register-submit").click()
@@ -159,9 +159,9 @@ def test_customer_cancels_order_and_stock_returns(customer_page: Page, customer,
         "/orders",
         expected=201,
         json={
-            "contact_name": "Тест",
+            "contact_name": "Test",
             "phone": "+380501234567",
-            "shipping_address": "Умань, відділення 1",
+            "shipping_address": "Uman, branch 1",
         },
     )
     assert stock_of(product["slug"]) == 3
@@ -213,7 +213,7 @@ def test_invalid_phone_does_not_place_an_order(customer_page: Page, customer, ma
 
 def test_my_orders_lists_only_my_orders(customer_page: Page, customer, make_product):
     product = make_product()
-    shipping = {"contact_name": "Тест", "phone": "+380501234567", "shipping_address": "Умань, 1"}
+    shipping = {"contact_name": "Test", "phone": "+380501234567", "shipping_address": "Uman, 1"}
 
     customer["api"].put(f"/cart/items/{product['id']}", json={"quantity": 1})
     mine = customer["api"].post("/orders", expected=201, json=shipping)

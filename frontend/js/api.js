@@ -29,31 +29,32 @@ export const auth = {
   get loggedIn() { return Boolean(this.access); },
 };
 
-// The API speaks English; the storefront translates the messages customers can hit
+// Raw API errors are written for developers; the storefront rewords the ones customers
+// and admins can hit into friendlier, actionable messages
 const MESSAGES = [
-  [/^Incorrect email or password$/, () => "Невірний email або пароль."],
-  [/^Email already registered$/, () => "Цей email уже зареєстровано. Спробуйте увійти."],
-  [/^Only (\d+) left in stock$/, (m) => `На складі лишилось лише ${m[1]} шт.`],
-  [/^Cart is empty$/, () => "Кошик порожній."],
-  [/^Product not found$/, () => "Товар не знайдено або він більше не продається."],
-  [/^Cannot change order status/, () => "Це замовлення вже не можна змінити."],
-  [/^Some items can't be ordered$/, () => "Деяких товарів уже немає в потрібній кількості. Перевірте кошик."],
-  [/^Not authenticated$/, () => "Увійдіть, щоб продовжити."],
+  [/^Incorrect email or password$/, () => "Wrong email or password."],
+  [/^Email already registered$/, () => "This email is already registered. Try logging in."],
+  [/^Only (\d+) left in stock$/, (m) => `Only ${m[1]} left in stock.`],
+  [/^Cart is empty$/, () => "Your cart is empty."],
+  [/^Product not found$/, () => "Product not found or no longer sold."],
+  [/^Cannot change order status/, () => "This order can no longer be changed."],
+  [/^Some items can't be ordered$/, () => "Some items are no longer available in the requested quantity. Check your cart."],
+  [/^Not authenticated$/, () => "Log in to continue."],
   // Admin panel
-  [/^Admins only$/, () => "Тільки для адміністраторів."],
-  [/with this name or slug already exists$/, () => "Така назва або slug уже зайняті."],
-  [/with this slug already exists$/, () => "Такий slug уже зайнятий — придумайте інший."],
-  [/^Attribute code already exists$/, () => "Характеристика з таким кодом уже існує."],
-  [/^old_price must be greater than price$/, () => "Стара ціна має бути більшою за нову."],
-  [/^Category still has subcategories$/, () => "У категорії є підкатегорії — спершу перенесіть або видаліть їх."],
-  [/^Category still has products$/, () => "У категорії є товари — спершу перенесіть їх в іншу."],
-  [/^Brand still has products$/, () => "Цей бренд стоїть у товарах — спершу змініть їм бренд."],
-  [/^Some products still have this attribute$/, () => "Ця характеристика заповнена в товарах — спершу приберіть її звідти."],
-  [/^A category can't be moved inside itself$/, () => "Категорію не можна перенести всередину неї самої."],
-  [/^You can't change your own role or status$/, () => "Свою роль чи статус змінити не можна."],
-  [/^Only JPEG, PNG and WebP images are allowed$/, () => "Підтримуються лише JPEG, PNG і WebP."],
-  [/^Image is larger than (\d+) MB$/, (m) => `Файл більший за ${m[1]} МБ.`],
-  [/^A product can have at most (\d+) images$/, (m) => `Не більше ${m[1]} фото на товар.`],
+  [/^Admins only$/, () => "Admins only."],
+  [/with this name or slug already exists$/, () => "This name or slug is already taken."],
+  [/with this slug already exists$/, () => "This slug is already taken — pick another one."],
+  [/^Attribute code already exists$/, () => "A characteristic with this code already exists."],
+  [/^old_price must be greater than price$/, () => "The old price must be higher than the new one."],
+  [/^Category still has subcategories$/, () => "This category has subcategories — move or delete them first."],
+  [/^Category still has products$/, () => "This category has products — move them to another category first."],
+  [/^Brand still has products$/, () => "Products still use this brand — change their brand first."],
+  [/^Some products still have this attribute$/, () => "Products still have this characteristic filled in — remove it from them first."],
+  [/^A category can't be moved inside itself$/, () => "A category can't be moved inside itself."],
+  [/^You can't change your own role or status$/, () => "You can't change your own role or status."],
+  [/^Only JPEG, PNG and WebP images are allowed$/, () => "Only JPEG, PNG and WebP are supported."],
+  [/^Image is larger than (\d+) MB$/, (m) => `The file is larger than ${m[1]} MB.`],
+  [/^A product can have at most (\d+) images$/, (m) => `At most ${m[1]} photos per product.`],
 ];
 
 function translate(message) {
@@ -65,7 +66,7 @@ function translate(message) {
 }
 
 function formatDetail(detail) {
-  if (!detail) return "Щось пішло не так. Спробуйте ще раз.";
+  if (!detail) return "Something went wrong. Please try again.";
   if (typeof detail === "string") return translate(detail);
   if (Array.isArray(detail)) {
     // FastAPI validation errors: [{loc: [...], msg: "..."}]
@@ -93,7 +94,7 @@ async function refreshTokens() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: auth.refresh }),
     });
-    if (!res.ok) throw new ApiError(res.status, "Сесія завершилась. Увійдіть знову.");
+    if (!res.ok) throw new ApiError(res.status, "Your session has expired. Please log in again.");
     auth.save(await res.json());
   })().finally(() => { refreshing = null; });
   return refreshing;
@@ -123,7 +124,7 @@ export async function api(path, { method = "GET", body, form, raw = false, retry
     } catch {
       auth.clear();
       onSessionLost();
-      throw new ApiError(401, "Сесія завершилась. Увійдіть знову.");
+      throw new ApiError(401, "Your session has expired. Please log in again.");
     }
     return api(path, { method, body, form, raw, retry: false });
   }

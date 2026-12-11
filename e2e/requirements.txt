@@ -1,3 +1,7 @@
-pytest>=8.3
-pytest-playwright>=0.5
-httpx>=0.27
+# Pinned to the last versions CI was green with. Playwright 1.66's Chromium couldn't
+# reach http://web inside the compose network (ERR_CONNECTION_REFUSED) while httpx could.
+# Bump these on purpose, in their own commit, and let CI confirm.
+pytest==9.1.1
+pytest-playwright==0.10.0
+playwright==1.64.0
+httpx==0.28.1

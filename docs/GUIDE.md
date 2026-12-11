@@ -270,22 +270,22 @@ checkout would.
 
 ### 3.13 Admin panel — `frontend/js/admin/`, `api/admin.py`
 
-Open **Адмінка** in the header (visible to admins only) or go to `#/admin`. Customers who
+Open **Admin** in the header (visible to admins only) or go to `#/admin`. Customers who
 open it see a "admins only" page, guests are sent to login. That's only for the UI: every
 admin endpoint checks the role itself (`AdminUser` dependency), so hiding a button is never
 the protection.
 
 | Screen | What you can do | API behind it |
 |---|---|---|
-| Огляд | revenue for 30 days and per day (14-day chart), orders today, what to ship, low stock, latest orders | `GET /admin/stats` |
-| Товари | search by name/slug/brand, filter by category, visibility, stock; edit price, stock and visibility right in the table; bulk show/hide/delete | `GET /products?visibility=all&max_stock=…`, `PATCH /products/{id}` |
-| Товар | all fields, characteristics from the reference list, photos (upload several, drag & drop, reorder, delete), discount preview, duplicate, delete | `POST/PATCH/DELETE /products`, `POST /products/{id}/images`, `PUT /products/{id}/images/order` |
-| Категорії | tree with product counts; create, edit, move to another parent, icon, order; add a subcategory from any row | `/categories` |
-| Бренди, Характеристики | create, edit, delete (refused while products use them) | `/brands`, `/attributes` |
-| Замовлення | tabs by status with counts, search by email/name/phone/`#number`; order card with the allowed next statuses | `GET /admin/orders`, `GET /admin/orders/{id}`, `PATCH /orders/{id}/status` |
-| Відгуки | all reviews, search, filter by rating, delete (rating recalculates) | `GET /admin/reviews`, `DELETE /reviews/{id}` |
-| Клієнти | search, filter by role, order count; make admin / customer, block / unblock | `GET /admin/users`, `PATCH /admin/users/{id}` |
-| Імпорт / експорт | CSV download (Excel-friendly), upload with a dry run first | see 3.14 |
+| Overview | revenue for 30 days and per day (14-day chart), orders today, what to ship, low stock, latest orders | `GET /admin/stats` |
+| Products | search by name/slug/brand, filter by category, visibility, stock; edit price, stock and visibility right in the table; bulk show/hide/delete | `GET /products?visibility=all&max_stock=…`, `PATCH /products/{id}` |
+| Product | all fields, characteristics from the reference list, photos (upload several, drag & drop, reorder, delete), discount preview, duplicate, delete | `POST/PATCH/DELETE /products`, `POST /products/{id}/images`, `PUT /products/{id}/images/order` |
+| Categories | tree with product counts; create, edit, move to another parent, icon, order; add a subcategory from any row | `/categories` |
+| Brands, Characteristics | create, edit, delete (refused while products use them) | `/brands`, `/attributes` |
+| Orders | tabs by status with counts, search by email/name/phone/`#number`; order card with the allowed next statuses | `GET /admin/orders`, `GET /admin/orders/{id}`, `PATCH /orders/{id}/status` |
+| Reviews | all reviews, search, filter by rating, delete (rating recalculates) | `GET /admin/reviews`, `DELETE /reviews/{id}` |
+| Customers | search, filter by role, order count; make admin / customer, block / unblock | `GET /admin/users`, `PATCH /admin/users/{id}` |
+| Import / export | CSV download (Excel-friendly), upload with a dry run first | see 3.14 |
 
 Rules worth knowing:
 
@@ -298,11 +298,11 @@ Rules worth knowing:
   themselves (409), so the shop can't be left without an admin by accident.
 - **Photos**: the first one is the main image (cards, cart, home page). Order is stored in
   `ProductImage.position`; `PUT /products/{id}/images/order` takes the full list of ids.
-- **Slugs** are generated from Ukrainian names with the official transliteration
-  ("Ігрові ноутбуки" → `ihrovi-noutbuky`). You can always edit them by hand.
+- **Slugs** are generated from the name ("Gaming laptops" → `gaming-laptops`); Cyrillic
+  names are transliterated with the official Ukrainian rules. You can always edit them by hand.
 - **Characteristics in the product form** have no types, so they're inferred the same way as
-  in CSV: `16` → number, `так`/`ні` → yes/no, anything else → text. Numbers without units are
-  what makes range-like filters ("8 / 16 / 32 ГБ") work.
+  in CSV: `16` → number, `yes`/`no` → boolean, anything else → text. Numbers without units are
+  what makes range-like filters ("8 / 16 / 32 GB") work.
 - **Descriptions** are plain text: a blank line starts a new paragraph on the product page.
 - Low-stock threshold (`LOW_STOCK_THRESHOLD`, 5) and the shop timezone for "today" and the
   daily chart (`SHOP_TIMEZONE`, Europe/Kyiv) are settings in `.env`.
@@ -310,7 +310,7 @@ Rules worth knowing:
 ### 3.14 CSV import / export — `services/product_csv.py`
 
 Export: `GET /admin/products/export.csv?delimiter=semicolon|comma`. The file starts with a
-BOM and the Excel button uses `;`, because that's what Excel with a Ukrainian locale expects.
+BOM and the Excel button uses `;`, because that's what Excel with a European locale expects.
 
 Columns: `slug, name, category, brand, price, old_price, stock, is_active, description`,
 plus `spec.<code>` per characteristic. Category and brand are slugs.
@@ -337,14 +337,14 @@ frontend/
   styles.css          # design tokens at the top (:root), then components
   js/
     app.js            # entry: header, catalog mega-menu, search, router
-    api.js            # HTTP client, token storage, auto refresh, error translation
+    api.js            # HTTP client, token storage, auto refresh, friendly error messages
     session.js        # current user, cart badge, addToCart, cached category tree
     ui.js             # helpers: money, stars, stock gauge, product card, breadcrumbs
     icons.js          # SVG icon set (category icons use these keys)
     admin/
       index.js        # admin routes + "admins only" guard
       common.js       # layout, pager, confirm dialog, slugify, category <option>s
-      dashboard.js    # Огляд
+      dashboard.js    # Overview
       products.js     # product list (inline edits, bulk actions) and product form + photos
       taxonomy.js     # categories tree, brands, characteristics
       orders.js       # orders list and order card
@@ -403,8 +403,8 @@ Conventions:
 
 To list every id in the code: `grep -rhoE 'data-testid="[a-z0-9-]+' frontend | sort -u`.
 
-**Language**: UI text is Ukrainian. API errors are English and translated in
-`MESSAGES` in `api.js`.
+**Language**: UI text is English. Raw API errors are reworded into friendlier messages in
+`MESSAGES` in `api.js`. Prices are in UAH (`₴`), formatted with the `en-US` locale.
 
 **Design tokens**: colors, type scale and radii are CSS variables at the top of
 `styles.css`. Yellow (`--signal`) is reserved for buy actions.
@@ -434,19 +434,19 @@ Run a subset: `./shop.sh test -k reviews`, `./shop.sh e2e -k catalog`, `./shop.s
 
 Characteristics are data. In the admin panel:
 
-1. **Характеристики** → name "Ємність батареї", unit "Вт·год" (the code `yemnist_batarei`
-   is suggested; change it to something short like `battery_wh`), order 42 → **Додати**.
-2. Open any product → the new field is in **Характеристики** → type `70` → **Зберегти**.
+1. **Characteristics** → name "Battery capacity", unit "Wh" (the code `battery_capacity`
+   is suggested; change it to something short like `battery_wh`), position 42 → **Add**.
+2. Open any product → the new field is in **Characteristics** → type `70` → **Save**.
 
-It immediately shows on product pages and, if "Фільтр у каталозі" is on, as a filter where
+It immediately shows on product pages and, if "Filter in the catalog" is on, as a filter where
 products have it. Many products at once: export CSV, fill the `spec.battery_wh` column,
 import. Same via API: `POST /attributes`, then `PATCH /products/{id}` with the full `specs`.
 
 ### 6.2 Add a category or subcategory (no code)
 
-**Категорії** → **+ Підкатегорія** on the parent row (or **+ Категорія** for the top
-level) → name, icon → **Створити**. Via API: `POST /categories` →
-`{"name": "Роутери", "slug": "routers", "parent_id": 7, "icon": "box", "position": 3}`.
+**Categories** → **+ Subcategory** on the parent row (or **+ Category** for the top
+level) → name, icon → **Create**. Via API: `POST /categories` →
+`{"name": "Routers", "slug": "routers", "parent_id": 7, "icon": "box", "position": 3}`.
 Icons are the keys in `frontend/js/icons.js` (`CATEGORY_ICONS` lists the ones offered in the
 admin). To draw a new icon, add an SVG path on the 24×24 grid there and add its key to
 `CATEGORY_ICONS`.
@@ -462,7 +462,7 @@ admin). To draw a new icon, add an SVG path on the 24×24 grid there and add its
    `Field(ge=0, le=120)`), `ProductUpdate` (`int | None = None`) and `ProductOut`.
 4. **API** — nothing to do for plain fields: create/update copy schema fields to the model.
 5. **Frontend** — show it in `views/product.js` (e.g. in the perks list), and add an input
-   to the admin form in `js/admin/products.js`: a `<label>` in the "Ціна і склад" panel and
+   to the admin form in `js/admin/products.js`: a `<label>` in the "Price and stock" panel and
    the field in the `body` built on submit. For CSV, add it to `BASE_COLUMNS` in
    `services/product_csv.py` (export writes it, import parses it).
 6. **Tests** — add a case to `backend/tests/test_products.py`: create with the field, read
@@ -534,10 +534,10 @@ use the tokens, so one change propagates. Reload the page — no build step.
    `ADMIN_ENDPOINTS` in `tests/test_admin.py`: add your path there).
 2. **Screen** — new module in `frontend/js/admin/`, e.g. `promos.js`:
    `export async function adminPromos(view, params)` that loads data with `api()` and
-   renders `adminLayout("promos", adminHead("Промокоди") + ...)`.
+   renders `adminLayout("promos", adminHead("Promo codes") + ...)`.
 3. **Route** — add `[/^\/admin\/promos$/, guarded((el, m, params) => adminPromos(el, params))]`
    to `js/admin/index.js`; the guard handles login and the role.
-4. **Menu** — add `["promos", "Промокоди", "tag"]` to `SECTIONS` in `js/admin/common.js`.
+4. **Menu** — add `["promos", "Promo codes", "tag"]` to `SECTIONS` in `js/admin/common.js`.
 5. Reuse the pieces: `adminPager`, `bindFilterForm` (filters in the URL), `confirmDialog`,
    `busy` (no double submits), `flash` for results. After changing data, fire
    `window.dispatchEvent(new Event("app:rerender"))` to redraw the screen.

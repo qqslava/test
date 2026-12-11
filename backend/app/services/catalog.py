@@ -166,7 +166,7 @@ def _sort_values(values: list[FacetValue]) -> list[FacetValue]:
 
 def _label(value: str) -> str:
     # JSON booleans come back from ->> as 'true'/'false'
-    return {"true": "Так", "false": "Ні"}.get(value, value)
+    return {"true": "Yes", "false": "No"}.get(value, value)
 
 
 async def facets(session: AsyncSession, filters: ProductFilters) -> Facets:
