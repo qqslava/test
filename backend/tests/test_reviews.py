@@ -18,12 +18,12 @@ async def rating_of(client, slug):
 async def test_create_review_updates_product_rating(client, customer_headers, make_product):
     await make_product()
 
-    resp = await review(client, customer_headers, "thinkpad-x1", 4, "  Тихий і легкий  ")
+    resp = await review(client, customer_headers, "thinkpad-x1", 4, "  Quiet and light  ")
 
     assert resp.status_code == 201
     body = resp.json()
     assert body["rating"] == 4
-    assert body["text"] == "Тихий і легкий"
+    assert body["text"] == "Quiet and light"
     assert body["is_mine"] is True
     assert body["author"] == "cu***"  # masked email when there's no full name
     assert await rating_of(client, "thinkpad-x1") == (Decimal("4"), 1)

@@ -127,20 +127,20 @@ def test_customer_leaves_and_edits_a_review(customer_page: Page, catalog: Catalo
 
     form = customer_page.get_by_test_id("review-form")
     form.locator("[data-testid=review-rating][data-value='4'] + label").click()
-    customer_page.get_by_test_id("review-text").fill("Добрий ноутбук")
+    customer_page.get_by_test_id("review-text").fill("Good laptop")
     customer_page.get_by_test_id("review-submit").click()
 
     review = customer_page.get_by_test_id("review")
     expect(review).to_have_count(1)
     expect(review).to_have_attribute("data-mine", "true")
     expect(review).to_have_attribute("data-rating", "4")
-    expect(review).to_contain_text("Добрий ноутбук")
-    expect(customer_page.get_by_test_id("tab-reviews")).to_have_text("Відгуки (1)")
+    expect(review).to_contain_text("Good laptop")
+    expect(customer_page.get_by_test_id("tab-reviews")).to_have_text("Reviews (1)")
 
     # Editing replaces the review instead of adding a second one
     form.locator("[data-testid=review-rating][data-value='5'] + label").click()
     customer_page.get_by_test_id("review-submit").click()
-    expect(customer_page.get_by_test_id("flash")).to_have_text("Відгук оновлено.")
+    expect(customer_page.get_by_test_id("flash")).to_have_text("Review updated.")
     expect(review).to_have_count(1)
     expect(review).to_have_attribute("data-rating", "5")
 

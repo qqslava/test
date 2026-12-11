@@ -12,7 +12,7 @@ S3-compatible storage + Celery/RabbitMQ, all in Docker.
 ./shop.sh seed                              # optional: demo catalog, reviews, order history
 ```
 
-Log in on the storefront with the admin account and open **Адмінка** in the header.
+Log in on the storefront with the admin account and open **Admin** in the header.
 
 **How everything works and how to add features: [docs/GUIDE.md](docs/GUIDE.md).**
 
@@ -158,7 +158,7 @@ Details: [docs/GUIDE.md § 3.13](docs/GUIDE.md#313-admin-panel--frontendjsadmin-
 
 A single-page app in plain JavaScript modules (`frontend/js/`), no framework and no build step.
 nginx serves it and proxies `/api` to FastAPI, so UI and API share one origin (no CORS).
-UI copy is Ukrainian; API error messages are English and translated in the UI.
+All UI copy is English. Raw API errors are reworded into friendlier messages in the UI.
 
 Every element the tests touch has a `data-testid`, and money values carry a raw
 `data-amount` next to the locale-formatted text, so tests don't break on copy, layout

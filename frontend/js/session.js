@@ -49,7 +49,7 @@ export async function logout() {
   logoutRequest();
   await refreshHeader();
   location.hash = "#/";
-  flash("Ви вийшли з акаунта.", "ok");
+  flash("You have logged out.", "ok");
 }
 
 setSessionLostHandler(() => refreshHeader());
@@ -68,7 +68,7 @@ export async function addToCart(productId, quantity = 1) {
     const current = cart.items.find((l) => l.product_id === productId)?.quantity ?? 0;
     await api(`/cart/items/${productId}`, { method: "PUT", body: { quantity: current + quantity } });
     await refreshCartCount(true);
-    flash("Додано в кошик.", "ok");
+    flash("Added to cart.", "ok");
   } catch (err) {
     flash(err.message, "error");
   }

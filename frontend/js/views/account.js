@@ -34,14 +34,14 @@ function authLayout(view, { title, lead, testid, submitLabel, fields, footer }) 
 
 export async function viewLogin(view, params) {
   const form = authLayout(view, {
-    title: "Вхід",
-    lead: "Щоб оформлювати замовлення і бачити їхній статус.",
+    title: "Log in",
+    lead: "To place orders and track their status.",
     testid: "login",
-    submitLabel: "Увійти",
+    submitLabel: "Log in",
     fields: `
       <label>Email <input type="email" name="email" autocomplete="email" required data-testid="login-email"></label>
-      <label>Пароль <input type="password" name="password" autocomplete="current-password" required data-testid="login-password"></label>`,
-    footer: `Ще немає акаунта? <a href="#/register?next=${encodeURIComponent(nextHash(params))}" data-testid="to-register">Зареєструватись</a>`,
+      <label>Password <input type="password" name="password" autocomplete="current-password" required data-testid="login-password"></label>`,
+    footer: `No account yet? <a href="#/register?next=${encodeURIComponent(nextHash(params))}" data-testid="to-register">Sign up</a>`,
   });
 
   form.addEventListener("submit", async (e) => {
@@ -59,17 +59,17 @@ export async function viewLogin(view, params) {
 
 export async function viewRegister(view, params) {
   const form = authLayout(view, {
-    title: "Реєстрація",
-    lead: "Хвилина — і можна купувати.",
+    title: "Sign up",
+    lead: "One minute and you can start shopping.",
     testid: "register",
-    submitLabel: "Створити акаунт",
+    submitLabel: "Create account",
     fields: `
-      <label>Імʼя <input name="full_name" autocomplete="name" data-testid="register-name"></label>
+      <label>Name <input name="full_name" autocomplete="name" data-testid="register-name"></label>
       <label>Email <input type="email" name="email" autocomplete="email" required data-testid="register-email"></label>
-      <label>Пароль <span class="hint">щонайменше 8 символів</span>
+      <label>Password <span class="hint">at least 8 characters</span>
         <input type="password" name="password" autocomplete="new-password" minlength="8" required data-testid="register-password">
       </label>`,
-    footer: `Вже є акаунт? <a href="#/login" data-testid="to-login">Увійти</a>`,
+    footer: `Already have an account? <a href="#/login" data-testid="to-login">Log in</a>`,
   });
 
   form.addEventListener("submit", async (e) => {
@@ -86,7 +86,7 @@ export async function viewRegister(view, params) {
         },
       });
       await login(data.get("email"), data.get("password"));
-      flash("Акаунт створено.", "ok");
+      flash("Account created.", "ok");
       goNext(params, formHash);
     } catch (err) {
       flash(err.message, "error");

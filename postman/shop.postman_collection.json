@@ -249,7 +249,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"PM-{{run}}-A@Example.COM\",\n  \"password\": \"PmCustomer-pass-1\",\n  \"full_name\": \"Олена Тестова\"\n}",
+              "raw": "{\n  \"email\": \"PM-{{run}}-A@Example.COM\",\n  \"password\": \"PmCustomer-pass-1\",\n  \"full_name\": \"Jane Tester\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1068,7 +1068,7 @@
                       "pm.test(\"It's customer A\", () => {",
                       "const u = pm.response.json();",
                       "pm.expect(u.id).to.eql(Number(pm.collectionVariables.get(\"aId\")));",
-                      "pm.expect(u.full_name).to.eql(\"Олена Тестова\");",
+                      "pm.expect(u.full_name).to.eql(\"Jane Tester\");",
                       "});"
                     ]
                   }
@@ -7615,7 +7615,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contact_name\": \"Олена\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Умань, НП №1\"\n}",
+              "raw": "{\n  \"contact_name\": \"Jane\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Uman, Nova Poshta #1\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7691,9 +7691,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"0501234567\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7703,9 +7703,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+38050123456\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7715,9 +7715,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+3805012345678\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7727,9 +7727,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+38050123456a\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7739,9 +7739,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+380 50 123 45 67\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7751,9 +7751,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+380501234567\",",
-                      "   \"shipping_address\": \"Уман\"",
+                      "   \"shipping_address\": \"Uman\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7763,7 +7763,7 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+380501234567\",",
                       "   \"shipping_address\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
                       "  },",
@@ -7777,7 +7777,7 @@
                       "  {",
                       "   \"contact_name\": \"\",",
                       "   \"phone\": \"+380501234567\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7789,7 +7789,7 @@
                       "  {",
                       "   \"contact_name\": \"   \",",
                       "   \"phone\": \"+380501234567\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7801,7 +7801,7 @@
                       "  {",
                       "   \"contact_name\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",",
                       "   \"phone\": \"+380501234567\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  422,",
                       "  \"aAccess\"",
@@ -7819,9 +7819,9 @@
                       "  \"POST\",",
                       "  \"/orders\",",
                       "  {",
-                      "   \"contact_name\": \"Олена Тестова\",",
+                      "   \"contact_name\": \"Jane Tester\",",
                       "   \"phone\": \"+380501234567\",",
-                      "   \"shipping_address\": \"Умань, відділення НП №1\"",
+                      "   \"shipping_address\": \"Uman, Nova Poshta branch 1\"",
                       "  },",
                       "  401,",
                       "  null",
@@ -7912,7 +7912,7 @@
                       "pm.expect(o.status).to.eql(\"pending\");",
                       "pm.expect(o.total).to.eql(\"2700.00\");",
                       "pm.expect(o.user_id).to.eql(Number(pm.collectionVariables.get(\"aId\")));",
-                      "pm.expect([o.contact_name, o.phone]).to.eql([\"Олена Тестова\", \"+380501234567\"]);",
+                      "pm.expect([o.contact_name, o.phone]).to.eql([\"Jane Tester\", \"+380501234567\"]);",
                       "pm.expect(o.cancelled_at).to.be.null;",
                       "});",
                       "pm.test(\"Items are a snapshot of name and price\", () => {",
@@ -7947,7 +7947,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"contact_name\": \"Олена Тестова\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Умань, відділення НП №1\"\n}",
+                  "raw": "{\n  \"contact_name\": \"Jane Tester\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Uman, Nova Poshta branch 1\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -8051,7 +8051,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"contact_name\": \"Олена Тестова\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Умань, відділення НП №1\"\n}",
+                  "raw": "{\n  \"contact_name\": \"Jane Tester\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Uman, Nova Poshta branch 1\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9273,7 +9273,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"contact_name\": \"Олена Тестова\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Умань, відділення НП №1\"\n}",
+                  "raw": "{\n  \"contact_name\": \"Jane Tester\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Uman, Nova Poshta branch 1\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9522,7 +9522,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"contact_name\": \"Олена Тестова\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Умань, відділення НП №1\"\n}",
+                  "raw": "{\n  \"contact_name\": \"Jane Tester\",\n  \"phone\": \"+380501234567\",\n  \"shipping_address\": \"Uman, Nova Poshta branch 1\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9738,8 +9738,8 @@
                   "});",
                   "pm.test(\"Author is the full name, text trimmed, is_mine\", () => {",
                   "const r = pm.response.json();",
-                  "pm.expect(r.author).to.eql(\"Олена Тестова\");",
-                  "pm.expect(r.text).to.eql(\"Чудовий ноутбук\");",
+                  "pm.expect(r.author).to.eql(\"Jane Tester\");",
+                  "pm.expect(r.text).to.eql(\"Great laptop\");",
                   "pm.expect(r.is_mine).to.be.true;",
                   "});",
                   "pm.collectionVariables.set(\"reviewAId\", pm.response.json().id);"
@@ -9768,7 +9768,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"rating\": 5,\n  \"text\": \"  Чудовий ноутбук  \"\n}",
+              "raw": "{\n  \"rating\": 5,\n  \"text\": \"  Great laptop  \"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9815,7 +9815,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"rating\": 4,\n  \"text\": \"Добрий ноутбук\"\n}",
+              "raw": "{\n  \"rating\": 4,\n  \"text\": \"Good laptop\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

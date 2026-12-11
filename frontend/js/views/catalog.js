@@ -8,11 +8,11 @@ import { breadcrumbs, emptyState, esc, plural, productCard, queryString, withUni
 const PAGE_SIZE = 24;
 
 const SORTS = [
-  ["newest", "Спочатку нові"],
-  ["rating", "За рейтингом"],
-  ["price_asc", "Від дешевих"],
-  ["price_desc", "Від дорогих"],
-  ["discount", "Найбільші знижки"],
+  ["newest", "Newest first"],
+  ["rating", "Top rated"],
+  ["price_asc", "Price: low to high"],
+  ["price_desc", "Price: high to low"],
+  ["discount", "Biggest discounts"],
 ];
 
 // Product grids anywhere on the page share one click handler
@@ -37,7 +37,7 @@ export async function viewHome(view) {
 
   view.innerHTML = `
     <div class="home">
-      <aside class="side-menu" aria-label="Категорії">
+      <aside class="side-menu" aria-label="Categories">
         ${meta.tree.map((c) => `
           <a href="#/c/${esc(c.slug)}" data-testid="side-category" data-slug="${esc(c.slug)}">
             ${icon(c.icon)}<span>${esc(c.name)}</span>
@@ -45,12 +45,12 @@ export async function viewHome(view) {
       </aside>
 
       <div class="home-main">
-        <section class="hero" aria-label="Акція">
+        <section class="hero" aria-label="Promotion">
           <div class="hero-copy">
-            <p class="hero-kicker">Тиждень апгрейду</p>
-            <h1>Знижки до ${maxDiscount}% на техніку, яку справді хочеться</h1>
-            <p>Ноутбуки, монітори, навушники й аксесуари. Ціни вже зі знижкою — без промокодів.</p>
-            <a class="btn btn-buy btn-lg" href="#/search?on_sale=true&sort=discount" data-testid="hero-cta">Дивитись знижки</a>
+            <p class="hero-kicker">Upgrade week</p>
+            <h1>Up to ${maxDiscount}% off tech you actually want</h1>
+            <p>Laptops, monitors, headphones and accessories. Prices already discounted — no promo codes.</p>
+            <a class="btn btn-buy btn-lg" href="#/search?on_sale=true&sort=discount" data-testid="hero-cta">Shop the deals</a>
           </div>
           ${best ? `
             <a class="hero-product" data-testid="hero-product" data-slug="${esc(best.slug)}" href="#/product/${esc(best.slug)}">
@@ -59,30 +59,30 @@ export async function viewHome(view) {
             </a>` : ""}
         </section>
 
-        <section class="tiles" aria-label="Категорії">
+        <section class="tiles" aria-label="Categories">
           ${meta.tree.map((c) => `
             <a class="tile" href="#/c/${esc(c.slug)}" data-testid="category-tile" data-slug="${esc(c.slug)}">
               <span class="tile-icon">${icon(c.icon)}</span>
               <span class="tile-name">${esc(c.name)}</span>
-              <span class="tile-count">${c.product_count} товар${plural(c.product_count, "", "и", "ів")}</span>
+              <span class="tile-count">${c.product_count} product${plural(c.product_count, "", "s")}</span>
             </a>`).join("")}
         </section>
 
         ${deals.items.length ? `
           <section class="shelf">
-            <header class="shelf-head"><h2>Знижки тижня</h2><a href="#/search?on_sale=true&sort=discount" data-testid="deals-all">Усі знижки</a></header>
+            <header class="shelf-head"><h2>Deals of the week</h2><a href="#/search?on_sale=true&sort=discount" data-testid="deals-all">All deals</a></header>
             <div class="grid" data-testid="deals">${deals.items.map(productCard).join("")}</div>
           </section>` : ""}
 
         <section class="shelf">
-          <header class="shelf-head"><h2>Найкраще за відгуками</h2><a href="#/search?sort=rating" data-testid="popular-all">Усі товари</a></header>
+          <header class="shelf-head"><h2>Top rated</h2><a href="#/search?sort=rating" data-testid="popular-all">All products</a></header>
           <div class="grid" data-testid="popular">${popular.items.map(productCard).join("")}</div>
         </section>
 
-        <section class="perks" aria-label="Переваги">
-          <div>${icon("truck")}<p><strong>Доставка Новою Поштою</strong>1–2 дні по всій Україні</p></div>
-          <div>${icon("shield")}<p><strong>Офіційна гарантія</strong>від 12 місяців на всю техніку</p></div>
-          <div>${icon("refresh")}<p><strong>14 днів на повернення</strong>якщо щось не підійшло</p></div>
+        <section class="perks" aria-label="Why us">
+          <div>${icon("truck")}<p><strong>Nova Poshta delivery</strong>1–2 days anywhere in Ukraine</p></div>
+          <div>${icon("shield")}<p><strong>Official warranty</strong>12+ months on everything</p></div>
+          <div>${icon("refresh")}<p><strong>14-day returns</strong>if something doesn't fit</p></div>
         </section>
       </div>
     </div>`;
@@ -130,7 +130,7 @@ function facetPanel(facets, f) {
       <div class="facet-body">${body}</div>
     </details>`;
 
-  const brands = facets.brands.length ? group("Бренд", facets.brands.map((b) => `
+  const brands = facets.brands.length ? group("Brand", facets.brands.map((b) => `
     <label class="check">
       <input type="checkbox" name="brand" value="${esc(b.value)}" ${checked(f.brand, b.value)} data-testid="facet-brand" data-value="${esc(b.value)}">
       <span>${esc(b.label)}</span><span class="count">${b.count}</span>
@@ -146,17 +146,17 @@ function facetPanel(facets, f) {
       </label>`).join(""), `facet-group-${s.code}`, s.values.length <= 8);
   }).join("");
 
-  const price = facets.price.min !== null ? group("Ціна, грн", `
+  const price = facets.price.min !== null ? group("Price, UAH", `
     <div class="price-range">
-      <input type="number" name="min_price" min="0" placeholder="від ${Math.floor(facets.price.min)}" value="${esc(f.min_price)}" aria-label="Ціна від" data-testid="facet-min-price">
-      <input type="number" name="max_price" min="0" placeholder="до ${Math.ceil(facets.price.max)}" value="${esc(f.max_price)}" aria-label="Ціна до" data-testid="facet-max-price">
-      <button class="btn btn-small btn-block" type="submit" data-testid="facet-price-apply">Застосувати</button>
+      <input type="number" name="min_price" min="0" placeholder="from ${Math.floor(facets.price.min)}" value="${esc(f.min_price)}" aria-label="Price from" data-testid="facet-min-price">
+      <input type="number" name="max_price" min="0" placeholder="to ${Math.ceil(facets.price.max)}" value="${esc(f.max_price)}" aria-label="Price to" data-testid="facet-max-price">
+      <button class="btn btn-small btn-block" type="submit" data-testid="facet-price-apply">Apply</button>
     </div>`, "facet-group-price") : "";
 
   return `
     <form class="filters" data-testid="filters">
-      <label class="switch"><input type="checkbox" name="in_stock" value="true" ${f.in_stock ? "checked" : ""} data-testid="facet-in-stock"><span>Тільки в наявності</span></label>
-      <label class="switch"><input type="checkbox" name="on_sale" value="true" ${f.on_sale ? "checked" : ""} data-testid="facet-on-sale"><span>Зі знижкою</span><span class="count">${facets.on_sale}</span></label>
+      <label class="switch"><input type="checkbox" name="in_stock" value="true" ${f.in_stock ? "checked" : ""} data-testid="facet-in-stock"><span>In stock only</span></label>
+      <label class="switch"><input type="checkbox" name="on_sale" value="true" ${f.on_sale ? "checked" : ""} data-testid="facet-on-sale"><span>On sale</span><span class="count">${facets.on_sale}</span></label>
       ${price}${brands}${specs}
     </form>`;
 }
@@ -169,13 +169,13 @@ function activeChips(f, facets, attributes) {
     const attr = attributes.get(key.slice(5));
     values.forEach((v) => chips.push([key, v, `${attr?.name ?? key.slice(5)}: ${withUnit(v, attr?.unit)}`]));
   }
-  if (f.min_price || f.max_price) chips.push(["price", "", `Ціна: ${f.min_price || "0"} – ${f.max_price || "∞"} грн`]);
-  if (f.in_stock) chips.push(["in_stock", "true", "В наявності"]);
-  if (f.on_sale) chips.push(["on_sale", "true", "Зі знижкою"]);
+  if (f.min_price || f.max_price) chips.push(["price", "", `Price: ${f.min_price || "0"} – ${f.max_price || "∞"} UAH`]);
+  if (f.in_stock) chips.push(["in_stock", "true", "In stock"]);
+  if (f.on_sale) chips.push(["on_sale", "true", "On sale"]);
   if (!chips.length) return "";
   return `<div class="chips" data-testid="active-filters">
     ${chips.map(([k, v, label]) => `<button type="button" class="chip" data-testid="filter-chip" data-key="${esc(k)}" data-value="${esc(v)}">${esc(label)} ${icon("close", "icon icon-xs")}</button>`).join("")}
-    <button type="button" class="chip chip-reset" data-reset data-testid="filters-reset">Скинути все</button>
+    <button type="button" class="chip chip-reset" data-reset data-testid="filters-reset">Clear all</button>
   </div>`;
 }
 
@@ -187,7 +187,7 @@ function activeCount(f) {
 function pager(total, page) {
   const pages = Math.ceil(total / PAGE_SIZE);
   if (pages <= 1) return "";
-  return `<nav class="pager" aria-label="Сторінки" data-testid="pager">
+  return `<nav class="pager" aria-label="Pages" data-testid="pager">
     ${Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
       `<button type="button" data-testid="page-button" data-page="${n}" ${n === page ? 'aria-current="page"' : ""}>${n}</button>`).join("")}
   </nav>`;
@@ -207,24 +207,24 @@ async function renderListing(view, { basePath, params, category }) {
   const results = page.items.length
     ? `<div class="grid grid-listing">${page.items.map(productCard).join("")}</div>${pager(page.total, f.page)}`
     : emptyState(
-      f.q ? `За запитом «${esc(f.q)}» нічого не знайшлось. Спробуйте коротше слово або приберіть частину фільтрів.`
-        : "Під ці фільтри нічого не підходить. Приберіть частину фільтрів.",
-      `<a class="btn" href="#/">На головну</a>`);
+      f.q ? `Nothing found for “${esc(f.q)}”. Try a shorter word or remove some filters.`
+        : "Nothing matches these filters. Remove some of them.",
+      `<a class="btn" href="#/">Back to home</a>`);
 
   view.querySelector("[data-slot=listing]").innerHTML = `
     <div class="listing">
       <aside class="listing-side" data-testid="listing-side">
         <button type="button" class="btn btn-block filters-toggle" data-testid="filters-toggle" aria-expanded="false">
-          ${icon("filter")} Фільтри${activeCount(f) ? ` <span class="cart-count">${activeCount(f)}</span>` : ""}
+          ${icon("filter")} Filters${activeCount(f) ? ` <span class="cart-count">${activeCount(f)}</span>` : ""}
         </button>
         ${facetPanel(facets, f)}
       </aside>
-      <section class="listing-main" aria-label="Товари">
+      <section class="listing-main" aria-label="Products">
         <div class="toolbar">
           <p class="result-count" data-testid="result-count" data-total="${page.total}">
-            Знайдено ${page.total} товар${plural(page.total, "", "и", "ів")}
+            ${page.total} product${plural(page.total, "", "s")} found
           </p>
-          <label class="sort">Сортування
+          <label class="sort">Sort by
             <select data-testid="sort-select">
               ${SORTS.map(([v, l]) => `<option value="${v}" ${v === f.sort ? "selected" : ""}>${l}</option>`).join("")}
             </select>
@@ -278,7 +278,7 @@ export async function viewCategory(view, slug, params) {
   const meta = await getCatalogMeta();
   const category = meta.bySlug.get(slug);
   if (!category) {
-    view.innerHTML = emptyState("Такої категорії немає.", `<a class="btn" href="#/">На головну</a>`);
+    view.innerHTML = emptyState("This category doesn't exist.", `<a class="btn" href="#/">Back to home</a>`);
     return;
   }
   const trail = [];
@@ -291,11 +291,11 @@ export async function viewCategory(view, slug, params) {
       ${category.description ? `<p class="lead">${esc(category.description)}</p>` : ""}
     </header>
     ${category.children.length ? `
-      <section class="subcats" aria-label="Підкатегорії">
+      <section class="subcats" aria-label="Subcategories">
         ${category.children.map((c) => `
           <a class="subcat" href="#/c/${esc(c.slug)}" data-testid="subcategory" data-slug="${esc(c.slug)}">
             <span class="tile-icon">${icon(c.icon)}</span>
-            <span><strong>${esc(c.name)}</strong><small>${c.product_count} товар${plural(c.product_count, "", "и", "ів")}</small></span>
+            <span><strong>${esc(c.name)}</strong><small>${c.product_count} product${plural(c.product_count, "", "s")}</small></span>
           </a>`).join("")}
       </section>` : ""}
     <div data-slot="listing"></div>`;
@@ -306,9 +306,9 @@ export async function viewCategory(view, slug, params) {
 export async function viewSearch(view, params) {
   const q = params.get("q") ?? "";
   view.innerHTML = `
-    ${breadcrumbs([{ name: q ? `Пошук: ${q}` : "Усі товари", href: "" }])}
+    ${breadcrumbs([{ name: q ? `Search: ${q}` : "All products", href: "" }])}
     <header class="page-head">
-      <h1>${q ? `Результати для «${esc(q)}»` : params.get("on_sale") ? "Знижки" : "Усі товари"}</h1>
+      <h1>${q ? `Results for “${esc(q)}”` : params.get("on_sale") ? "Deals" : "All products"}</h1>
     </header>
     <div data-slot="listing"></div>`;
   wireCards(view);

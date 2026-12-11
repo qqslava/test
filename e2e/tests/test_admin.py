@@ -50,7 +50,7 @@ def test_customer_sees_no_admin_panel(customer_page: Page):
 def test_admin_link_in_header_opens_dashboard(admin_page: Page):
     admin_page.goto("/")
     admin_page.get_by_test_id("nav-admin").click()
-    expect(admin_page.get_by_test_id("admin-title")).to_have_text("Огляд")
+    expect(admin_page.get_by_test_id("admin-title")).to_have_text("Overview")
     expect(admin_page.get_by_test_id("revenue-day")).to_have_count(14)
 
 
@@ -61,14 +61,14 @@ def test_create_product_with_specs_and_photo(admin_page: Page, catalog: CatalogF
     category = catalog.category()
     brand = catalog.brand()
     ram = catalog.attribute("RAM", "GB")
-    name = f"Ноутбук Тест {unique('n')[-8:]}"
+    name = f"Test Laptop {unique('n')[-8:]}"
 
     admin_page.goto("/#/admin/products/new")
     admin_page.get_by_test_id("pf-name").fill(name)
     # Slug is transliterated from the Ukrainian name
     slug = admin_page.get_by_test_id("pf-slug").input_value()
-    assert re.fullmatch(r"noutbuk-test-[a-z0-9-]+", slug), slug
-    admin_page.get_by_test_id("pf-description").fill("Перший абзац.\n\nДругий абзац.")
+    assert re.fullmatch(r"test-laptop-[a-z0-9-]+", slug), slug
+    admin_page.get_by_test_id("pf-description").fill("First paragraph.\n\nSecond paragraph.")
     admin_page.get_by_test_id("pf-price").fill("750")
     admin_page.get_by_test_id("pf-old-price").fill("1000")
     expect(admin_page.get_by_test_id("pf-discount")).to_contain_text("−25%")
@@ -99,14 +99,14 @@ def test_edit_description_and_price(admin_page: Page, catalog: CatalogFactory):
     product = catalog.product(price="1000.00")
 
     admin_page.goto(f"/#/admin/products/{product['slug']}")
-    admin_page.get_by_test_id("pf-description").fill("Оновлений опис")
+    admin_page.get_by_test_id("pf-description").fill("Updated description")
     admin_page.get_by_test_id("pf-price").fill("899.50")
     admin_page.get_by_test_id("pf-save").click()
-    expect(admin_page.get_by_test_id("flash")).to_have_text("Збережено.")
+    expect(admin_page.get_by_test_id("flash")).to_have_text("Saved.")
 
     admin_page.goto(f"/#/product/{product['slug']}")
     expect(admin_page.get_by_test_id("product-price")).to_have_attribute("data-amount", "899.50")
-    expect(admin_page.get_by_test_id("product-description")).to_have_text("Оновлений опис")
+    expect(admin_page.get_by_test_id("product-description")).to_have_text("Updated description")
 
 
 def test_old_price_below_price_is_rejected(admin_page: Page, catalog: CatalogFactory):
@@ -115,7 +115,7 @@ def test_old_price_below_price_is_rejected(admin_page: Page, catalog: CatalogFac
     admin_page.get_by_test_id("pf-old-price").fill("900")
     expect(admin_page.get_by_test_id("pf-discount")).to_have_attribute("data-invalid", "true")
     admin_page.get_by_test_id("pf-save").click()
-    expect(admin_page.get_by_test_id("flash")).to_have_text("Стара ціна має бути більшою за нову.")
+    expect(admin_page.get_by_test_id("flash")).to_have_text("The old price must be higher than the new one.")
 
 
 def test_reorder_photos_changes_main_image(admin_page: Page, catalog: CatalogFactory, admin: Api):
@@ -186,7 +186,7 @@ def test_bulk_hide(admin_page: Page, catalog: CatalogFactory, admin: Api):
 
     admin_page.goto(f"/#/admin/products?category={category['slug']}")
     admin_page.get_by_test_id("select-all").check()
-    expect(admin_page.get_by_test_id("bulk-count")).to_have_text("Вибрано: 2")
+    expect(admin_page.get_by_test_id("bulk-count")).to_have_text("Selected: 2")
     admin_page.get_by_test_id("bulk-hide").click()
     expect(admin_page.locator("[data-testid=admin-product-row][data-active=false]")).to_have_count(2)
     assert not admin.get(f"/products/{a['slug']}")["is_active"]
@@ -211,7 +211,7 @@ def test_duplicate_product_starts_hidden(admin_page: Page, catalog: CatalogFacto
 
 def test_create_subcategory_shows_in_catalog_menu(admin_page: Page, catalog: CatalogFactory):
     parent = catalog.category()
-    name = f"Підкатегорія {unique('c')[-8:]}"
+    name = f"Subcategory {unique('c')[-8:]}"
 
     admin_page.goto("/#/admin/categories")
     admin_page.locator(f"[data-testid=category-row][data-slug='{parent['slug']}']").get_by_test_id(
@@ -221,7 +221,7 @@ def test_create_subcategory_shows_in_catalog_menu(admin_page: Page, catalog: Cat
     admin_page.get_by_test_id("cf-name").fill(name)
     admin_page.locator("[data-testid=cf-icon][data-value=gamepad]").check(force=True)
     admin_page.get_by_test_id("cf-save").click()
-    expect(admin_page.get_by_test_id("flash")).to_have_text("Категорію створено.")
+    expect(admin_page.get_by_test_id("flash")).to_have_text("Category created.")
 
     slug = admin_page.locator("[data-testid=category-row]").filter(has_text=name).get_attribute(
         "data-slug"
@@ -239,7 +239,7 @@ def test_category_with_products_cannot_be_deleted(admin_page: Page, catalog: Cat
         "category-delete"
     ).click()
     confirm(admin_page)
-    expect(admin_page.get_by_test_id("flash")).to_contain_text("є товари")
+    expect(admin_page.get_by_test_id("flash")).to_contain_text("has products")
 
 
 def test_brand_create_edit_delete(admin_page: Page, admin: Api):
@@ -263,12 +263,12 @@ def test_brand_create_edit_delete(admin_page: Page, admin: Api):
 
 
 def test_new_characteristic_appears_in_product_form(admin_page: Page, admin: Api):
-    name = f"Гарантія {unique('a')[-6:]}"
+    name = f"Warranty {unique('a')[-6:]}"
     admin_page.goto("/#/admin/attributes")
     admin_page.get_by_test_id("af-name").fill(name)
     code = admin_page.get_by_test_id("af-code").input_value()
-    assert re.fullmatch(r"harantiia_[a-z0-9_]+", code), code
-    admin_page.get_by_test_id("af-unit").fill("міс")
+    assert re.fullmatch(r"warranty_[a-z0-9_]+", code), code
+    admin_page.get_by_test_id("af-unit").fill("mo")
     admin_page.get_by_test_id("attribute-save").click()
     expect(admin_page.locator(f"[data-testid=attribute-row][data-key='{code}']")).to_be_visible()
     try:
@@ -288,7 +288,7 @@ def _order_for(customer: dict, catalog: CatalogFactory) -> dict:
     return customer["api"].post(
         "/orders",
         expected=201,
-        json={"contact_name": "Адмін Тест", "phone": "+380501234567", "shipping_address": "Умань, 1"},
+        json={"contact_name": "Admin Test", "phone": "+380501234567", "shipping_address": "Uman, 1"},
     )
 
 
@@ -366,7 +366,7 @@ def test_blocked_customer_loses_access(admin_page: Page, customer: dict):
 def test_admin_cannot_block_themselves(admin_page: Page):
     admin_page.goto("/#/admin/users?role=admin")
     me = admin_page.locator(f"[data-testid=admin-user-row][data-email='{ADMIN_EMAIL}']")
-    expect(me).to_contain_text("це ви")
+    expect(me).to_contain_text("that's you")
     expect(me.get_by_test_id("user-toggle-active")).to_have_count(0)
 
 

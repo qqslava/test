@@ -18,7 +18,7 @@ class Attribute(TimestampMixin, Base):
     # Key in Product.specs: lowercase latin + underscores, e.g. "ram_gb"
     code: Mapped[str] = mapped_column(String(40), unique=True)
     name: Mapped[str] = mapped_column(String(80))
-    unit: Mapped[str | None] = mapped_column(String(20))  # e.g. "ГБ", '"'
+    unit: Mapped[str | None] = mapped_column(String(20))  # e.g. "GB", '"'
     filterable: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     # Display order on product pages and in the filter sidebar
     position: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

@@ -53,7 +53,7 @@ def browser_type_launch_args(browser_type_launch_args: dict) -> dict:
 
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args: dict) -> dict:
-    return {**browser_context_args, "locale": "uk-UA", "viewport": {"width": 1280, "height": 900}}
+    return {**browser_context_args, "locale": "en-US", "viewport": {"width": 1280, "height": 900}}
 
 
 # --- API helpers ---
@@ -149,9 +149,9 @@ class CatalogFactory:
             expected=201,
             json={
                 "category_id": category_id,
-                "name": name or f"Ноутбук {tag}",
+                "name": name or f"Laptop {tag}",
                 "slug": tag,
-                "description": "Тестовий товар для e2e",
+                "description": "Test product for e2e",
                 "price": price,
                 "stock": stock,
                 **extra,

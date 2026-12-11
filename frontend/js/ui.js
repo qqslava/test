@@ -8,7 +8,7 @@ export function esc(value) {
   })[c]);
 }
 
-const moneyFormat = new Intl.NumberFormat("uk-UA", { style: "currency", currency: "UAH", maximumFractionDigits: 0 });
+const moneyFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "UAH", currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
 // The API sends money as decimal strings ("1499.99") — never as floats
 export const money = (value) => moneyFormat.format(Number(value));
 
@@ -16,7 +16,7 @@ export const money = (value) => moneyFormat.format(Number(value));
 export const moneyTag = (value, testid, cls = "") =>
   `<span class="${cls}" data-testid="${testid}" data-amount="${esc(value)}">${money(value)}</span>`;
 
-// "16 ГБ", "120 Гц", but 15.6" — inches stick to the number
+// "16 GB", "120 Hz", but 15.6" — inches stick to the number
 export function withUnit(value, unit) {
   if (!unit || !/^-?[\d.]+$/.test(String(value))) return String(value);
   return unit === '"' ? `${value}"` : `${value} ${unit}`;
@@ -49,27 +49,24 @@ export function stars(rating, count, { compact = false } = {}) {
   const full = Math.round(value);
   const icons = Array.from({ length: 5 }, (_, i) =>
     `<span class="star ${i < full ? "on" : ""}">${icon("star", "icon star-icon")}</span>`).join("");
-  const label = count ? `${value.toFixed(1)} з 5, відгуків: ${count}` : "Ще немає відгуків";
+  const label = count ? `${value.toFixed(1)} out of 5, ${count} review${plural(count, "", "s")}` : "No reviews yet";
   return `
     <span class="stars" title="${label}" aria-label="${label}" data-testid="rating" data-rating="${esc(rating)}">
       <span class="star-row">${icons}</span>
-      ${compact ? `<span class="review-count">${count || ""}</span>` : `<span class="review-count">${count ? `${count} відгук${plural(count, "", "и", "ів")}` : "немає відгуків"}</span>`}
+      ${compact ? `<span class="review-count">${count || ""}</span>` : `<span class="review-count">${count ? `${count} review${plural(count, "", "s")}` : "no reviews"}</span>`}
     </span>`;
 }
 
-export function plural(n, one, few, many) {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
+// English has two forms: plural(1, "", "s") → "", plural(5, "", "s") → "s"
+export function plural(n, one, many) {
+  return Number(n) === 1 ? one : many;
 }
 
 export function stockGauge(stock) {
   // Five segments; each stands for roughly 2 units, so 10+ reads as "full"
   const lit = Math.min(5, Math.ceil(stock / 2));
   const level = stock === 0 ? "out" : stock <= 3 ? "low" : "ok";
-  const label = stock === 0 ? "Немає в наявності" : stock <= 3 ? `Залишилось ${stock} шт.` : "В наявності";
+  const label = stock === 0 ? "Out of stock" : stock <= 3 ? `Only ${stock} left` : "In stock";
   const segments = Array.from({ length: 5 }, (_, i) => `<i class="${i < lit ? "on" : ""}"></i>`).join("");
   return `
     <span class="stock" data-level="${level}" data-testid="product-stock" data-stock="${stock}">
@@ -100,7 +97,7 @@ export function productCard(p) {
             ${moneyTag(p.price, "product-price", p.old_price ? "price price-sale" : "price")}
           </div>
           <button class="btn-icon btn-buy" type="button" data-testid="add-to-cart" data-product-id="${p.id}"
-            ${p.stock === 0 ? "disabled" : ""} aria-label="Додати «${esc(p.name)}» в кошик">
+            ${p.stock === 0 ? "disabled" : ""} aria-label="Add “${esc(p.name)}” to cart">
             ${icon("cart")}
           </button>
         </div>
@@ -115,8 +112,8 @@ export function breadcrumbs(items) {
     i === items.length - 1
       ? `<span aria-current="page" data-testid="crumb-current">${esc(item.name)}</span>`
       : `<a href="${item.href}" data-testid="crumb">${esc(item.name)}</a>`);
-  return `<nav class="crumbs" aria-label="Навігація" data-testid="breadcrumbs">
-    <a href="#/" aria-label="Головна" data-testid="crumb-home">Головна</a>${parts.map((p) => `<span class="sep">/</span>${p}`).join("")}
+  return `<nav class="crumbs" aria-label="Breadcrumbs" data-testid="breadcrumbs">
+    <a href="#/" aria-label="Home" data-testid="crumb-home">Home</a>${parts.map((p) => `<span class="sep">/</span>${p}`).join("")}
   </nav>`;
 }
 

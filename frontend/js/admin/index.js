@@ -15,8 +15,8 @@ function guarded(screen) {
     if (session.me?.role !== "admin") {
       view.innerHTML = `
         <div class="empty" data-testid="admin-forbidden">
-          <p>Цей розділ лише для адміністраторів.</p>
-          <a class="btn" href="#/">До магазину</a>
+          <p>This section is for admins only.</p>
+          <a class="btn" href="#/">Back to shop</a>
         </div>`;
       return;
     }

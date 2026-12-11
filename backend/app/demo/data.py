@@ -1,29 +1,29 @@
 """Demo catalog content: a small electronics shop.
 
-Product data is Ukrainian because it's the shop's customer-facing content; the code
-and comments around it are English like the rest of the project.
+Everything is in English, like the rest of the project. Prices are in UAH and delivery
+is Nova Poshta, because the shop is set in Ukraine.
 """
 
 # (code, name, unit, filterable, position)
 ATTRIBUTES = [
-    ("screen_in", "Діагональ екрана", '"', True, 10),
-    ("resolution", "Роздільна здатність", None, True, 11),
-    ("refresh_hz", "Частота оновлення", "Гц", True, 12),
-    ("panel", "Тип матриці", None, True, 13),
-    ("cpu", "Процесор", None, False, 20),
-    ("ram_gb", "Оперативна пам'ять", "ГБ", True, 21),
-    ("storage_gb", "Накопичувач", "ГБ", True, 22),
-    ("gpu", "Відеокарта", None, True, 23),
-    ("os", "Операційна система", None, True, 30),
-    ("battery_h", "Час роботи", "год", False, 40),
-    ("weight_g", "Вага", "г", False, 41),
-    ("connection", "Підключення", None, True, 50),
-    ("anc", "Активне шумозаглушення", None, True, 51),
-    ("switch_type", "Тип перемикачів", None, True, 52),
-    ("dpi", "Роздільна здатність сенсора", "DPI", False, 53),
-    ("interface", "Інтерфейс", None, True, 60),
-    ("memory_type", "Тип пам'яті", None, True, 61),
-    ("color", "Колір", None, True, 90),
+    ("screen_in", "Screen size", '"', True, 10),
+    ("resolution", "Resolution", None, True, 11),
+    ("refresh_hz", "Refresh rate", "Hz", True, 12),
+    ("panel", "Panel type", None, True, 13),
+    ("cpu", "Processor", None, False, 20),
+    ("ram_gb", "RAM", "GB", True, 21),
+    ("storage_gb", "Storage", "GB", True, 22),
+    ("gpu", "Graphics", None, True, 23),
+    ("os", "Operating system", None, True, 30),
+    ("battery_h", "Battery life", "h", False, 40),
+    ("weight_g", "Weight", "g", False, 41),
+    ("connection", "Connection", None, True, 50),
+    ("anc", "Active noise cancelling", None, True, 51),
+    ("switch_type", "Switch type", None, True, 52),
+    ("dpi", "Sensor resolution", "DPI", False, 53),
+    ("interface", "Interface", None, True, 60),
+    ("memory_type", "Memory type", None, True, 61),
+    ("color", "Color", None, True, 90),
 ]
 
 BRANDS = [
@@ -50,74 +50,79 @@ BRANDS = [
 CATEGORIES = [
     (
         "notebooks",
-        "Ноутбуки",
+        "Laptops",
         "laptop",
-        "Від легких ультрабуків до ігрових монстрів.",
+        "From light ultrabooks to gaming beasts.",
         [
-            ("ultrabooks", "Ультрабуки", "laptop", "Тонкі, легкі й автономні."),
-            ("gaming-notebooks", "Ігрові ноутбуки", "gamepad", "Потужна графіка і швидкі екрани."),
-            ("study-notebooks", "Для навчання і роботи", "briefcase", "Надійні робочі конячки."),
+            ("ultrabooks", "Ultrabooks", "laptop", "Thin, light and long-lasting."),
+            (
+                "gaming-notebooks",
+                "Gaming laptops",
+                "gamepad",
+                "Powerful graphics and fast screens.",
+            ),
+            ("study-notebooks", "For study and work", "briefcase", "Reliable workhorses."),
         ],
     ),
     (
         "pc-monitors",
-        "Комп'ютери і монітори",
+        "Computers and monitors",
         "monitor",
-        "Робоче місце, за яким приємно сидіти.",
+        "A desk setup you enjoy sitting at.",
         [
-            ("monitors", "Монітори", "monitor", "Для роботи, ігор і кіно."),
-            ("mini-pc", "Міні-ПК", "box", "Повноцінний комп'ютер розміром з книжку."),
+            ("monitors", "Monitors", "monitor", "For work, games and movies."),
+            ("mini-pc", "Mini PCs", "box", "A full computer the size of a book."),
         ],
     ),
     (
         "mobile",
-        "Смартфони і гаджети",
+        "Smartphones and gadgets",
         "phone",
-        "Те, що завжди з тобою.",
+        "The things that are always with you.",
         [
-            ("smartphones", "Смартфони", "phone", ""),
-            ("tablets", "Планшети", "tablet", ""),
-            ("smartwatches", "Смарт-годинники", "watch", ""),
+            ("smartphones", "Smartphones", "phone", ""),
+            ("tablets", "Tablets", "tablet", ""),
+            ("smartwatches", "Smartwatches", "watch", ""),
         ],
     ),
     (
         "audio",
-        "Аудіо",
+        "Audio",
         "headphones",
-        "Звук для дороги, дому і роботи.",
+        "Sound for the road, home and work.",
         [
-            ("headphones", "Навушники", "headphones", ""),
-            ("speakers", "Портативні колонки", "speaker", ""),
+            ("headphones", "Headphones", "headphones", ""),
+            ("speakers", "Portable speakers", "speaker", ""),
         ],
     ),
     (
         "peripherals",
-        "Периферія",
+        "Peripherals",
         "keyboard",
-        "Клавіатури й миші, з якими хочеться працювати.",
+        "Keyboards and mice that make you want to work.",
         [
-            ("keyboards", "Клавіатури", "keyboard", ""),
-            ("mice", "Миші", "mouse", ""),
+            ("keyboards", "Keyboards", "keyboard", ""),
+            ("mice", "Mice", "mouse", ""),
         ],
     ),
     (
         "gaming",
-        "Ігрові консолі",
+        "Game consoles",
         "gamepad",
-        "Консолі та аксесуари для них.",
+        "Consoles and their accessories.",
         [
-            ("consoles", "Консолі", "gamepad", ""),
-            ("gamepads", "Геймпади", "gamepad", ""),
+            ("consoles", "Consoles", "gamepad", ""),
+            ("gamepads", "Gamepads", "gamepad", ""),
         ],
     ),
     (
         "components",
-        "Комплектуючі",
+        "PC components",
         "cpu",
-        "Апгрейд, який відчутно.",
+        "An upgrade you can feel.",
         [
-            ("ssd", "SSD-накопичувачі", "drive", ""),
-            ("ram", "Оперативна пам'ять", "cpu", ""),
+            ("ssd", "SSDs", "drive", ""),
+            ("ram", "RAM", "cpu", ""),
         ],
     ),
 ]
@@ -135,7 +140,7 @@ PRODUCTS = [
         7,
         "laptop",
         "#6c8cff",
-        "Тонкий алюмінієвий корпус, тиха робота без вентилятора і батарея на весь день.",
+        "Thin aluminum body, silent fanless operation and all-day battery.",
         {
             "screen_in": 13.6,
             "resolution": "2560x1664",
@@ -144,11 +149,11 @@ PRODUCTS = [
             "cpu": "Apple M4",
             "ram_gb": 16,
             "storage_gb": 512,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "macOS",
             "battery_h": 18,
             "weight_g": 1240,
-            "color": "Сріблястий",
+            "color": "Silver",
         },
     ),
     (
@@ -161,7 +166,7 @@ PRODUCTS = [
         5,
         "laptop",
         "#2f6bd8",
-        "OLED-екран з глибоким чорним і магнієвий корпус вагою трохи більше кілограма.",
+        "An OLED screen with deep blacks and a magnesium body weighing just over a kilogram.",
         {
             "screen_in": 14,
             "resolution": "2880x1800",
@@ -170,11 +175,11 @@ PRODUCTS = [
             "cpu": "Intel Core Ultra 7 155H",
             "ram_gb": 16,
             "storage_gb": 1024,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "Windows 11",
             "battery_h": 15,
             "weight_g": 1200,
-            "color": "Синій",
+            "color": "Blue",
         },
     ),
     (
@@ -187,7 +192,7 @@ PRODUCTS = [
         3,
         "laptop",
         "#d6363a",
-        "Легендарна клавіатура, карбоновий корпус і військовий стандарт міцності.",
+        "The legendary keyboard, a carbon body and military-grade durability.",
         {
             "screen_in": 14,
             "resolution": "1920x1200",
@@ -196,11 +201,11 @@ PRODUCTS = [
             "cpu": "Intel Core Ultra 7 165U",
             "ram_gb": 32,
             "storage_gb": 1024,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "Windows 11",
             "battery_h": 14,
             "weight_g": 1090,
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     (
@@ -213,7 +218,7 @@ PRODUCTS = [
         0,
         "laptop",
         "#4aa3a8",
-        "Безрамковий екран і мінімалістичний дизайн. Тимчасово немає в наявності.",
+        "A borderless screen and minimalist design. Temporarily out of stock.",
         {
             "screen_in": 13.4,
             "resolution": "2560x1600",
@@ -222,11 +227,11 @@ PRODUCTS = [
             "cpu": "Intel Core Ultra 7 258V",
             "ram_gb": 16,
             "storage_gb": 512,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "Windows 11",
             "battery_h": 16,
             "weight_g": 1190,
-            "color": "Графітовий",
+            "color": "Graphite",
         },
     ),
     # --- Gaming laptops ---
@@ -240,7 +245,7 @@ PRODUCTS = [
         4,
         "laptop",
         "#e2364f",
-        "Core i9 і RTX 4070 в одному корпусі: для ігор на максималках і рендерингу.",
+        "Core i9 and RTX 4070 in one chassis: for maxed-out gaming and rendering.",
         {
             "screen_in": 16,
             "resolution": "2560x1600",
@@ -253,7 +258,7 @@ PRODUCTS = [
             "os": "Windows 11",
             "battery_h": 6,
             "weight_g": 2500,
-            "color": "Сірий",
+            "color": "Gray",
         },
     ),
     (
@@ -266,7 +271,7 @@ PRODUCTS = [
         6,
         "laptop",
         "#3d4fd1",
-        "Збалансований ігровий ноутбук з тихим охолодженням і чесним екраном 165 Гц.",
+        "A balanced gaming laptop with quiet cooling and a true 165 Hz screen.",
         {
             "screen_in": 16,
             "resolution": "2560x1600",
@@ -279,7 +284,7 @@ PRODUCTS = [
             "os": "Windows 11",
             "battery_h": 7,
             "weight_g": 2500,
-            "color": "Сірий",
+            "color": "Gray",
         },
     ),
     (
@@ -292,7 +297,7 @@ PRODUCTS = [
         12,
         "laptop",
         "#d0342c",
-        "Найдоступніший вхід у ПК-гейминг з RTX 4050.",
+        "The most affordable way into PC gaming, with an RTX 4050.",
         {
             "screen_in": 15.6,
             "resolution": "1920x1080",
@@ -302,10 +307,10 @@ PRODUCTS = [
             "ram_gb": 16,
             "storage_gb": 512,
             "gpu": "RTX 4050",
-            "os": "Без ОС",
+            "os": "No OS",
             "battery_h": 6,
             "weight_g": 2100,
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     (
@@ -318,7 +323,7 @@ PRODUCTS = [
         2,
         "laptop",
         "#2fbf5a",
-        "Преміальний алюміній, OLED 240 Гц і RTX 4080. Для тих, хто хоче все й одразу.",
+        "Premium aluminum, a 240 Hz OLED and an RTX 4080. For those who want it all at once.",
         {
             "screen_in": 16,
             "resolution": "2560x1600",
@@ -331,7 +336,7 @@ PRODUCTS = [
             "os": "Windows 11",
             "battery_h": 5,
             "weight_g": 2450,
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     # --- Study & work laptops ---
@@ -345,7 +350,7 @@ PRODUCTS = [
         15,
         "laptop",
         "#4a7bd6",
-        "Повнорозмірна клавіатура з цифровим блоком і достатньо пам'яті для навчання.",
+        "A full-size keyboard with a numpad and enough memory for studying.",
         {
             "screen_in": 15.6,
             "resolution": "1920x1080",
@@ -354,11 +359,11 @@ PRODUCTS = [
             "cpu": "Intel Core i5-1335U",
             "ram_gb": 16,
             "storage_gb": 512,
-            "gpu": "Вбудована",
-            "os": "Без ОС",
+            "gpu": "Integrated",
+            "os": "No OS",
             "battery_h": 8,
             "weight_g": 1700,
-            "color": "Синій",
+            "color": "Blue",
         },
     ),
     (
@@ -371,7 +376,7 @@ PRODUCTS = [
         9,
         "laptop",
         "#7c8a9e",
-        "Легкий і тихий ноутбук для документів, лекцій і серіалів.",
+        "A light, quiet laptop for documents, lectures and TV shows.",
         {
             "screen_in": 15.6,
             "resolution": "1920x1080",
@@ -380,11 +385,11 @@ PRODUCTS = [
             "cpu": "Intel Core i5-13420H",
             "ram_gb": 16,
             "storage_gb": 512,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "Windows 11",
             "battery_h": 9,
             "weight_g": 1620,
-            "color": "Сірий",
+            "color": "Gray",
         },
     ),
     (
@@ -397,7 +402,7 @@ PRODUCTS = [
         20,
         "laptop",
         "#9aa4b2",
-        "Базовий ноутбук для навчання за розумні гроші.",
+        "A basic study laptop for reasonable money.",
         {
             "screen_in": 15.6,
             "resolution": "1920x1080",
@@ -406,11 +411,11 @@ PRODUCTS = [
             "cpu": "Intel Core i3-1215U",
             "ram_gb": 8,
             "storage_gb": 512,
-            "gpu": "Вбудована",
-            "os": "Без ОС",
+            "gpu": "Integrated",
+            "os": "No OS",
             "battery_h": 7,
             "weight_g": 1700,
-            "color": "Сріблястий",
+            "color": "Silver",
         },
     ),
     (
@@ -423,7 +428,7 @@ PRODUCTS = [
         11,
         "laptop",
         "#2c74c9",
-        "Робочий ноутбук з веб-камерою зі шторкою і всіма потрібними портами.",
+        "A work laptop with a webcam shutter and every port you need.",
         {
             "screen_in": 15.6,
             "resolution": "1920x1080",
@@ -432,11 +437,11 @@ PRODUCTS = [
             "cpu": "Intel Core i5-1334U",
             "ram_gb": 8,
             "storage_gb": 512,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "Windows 11",
             "battery_h": 8,
             "weight_g": 1520,
-            "color": "Сріблястий",
+            "color": "Silver",
         },
     ),
     # --- Monitors ---
@@ -450,13 +455,13 @@ PRODUCTS = [
         8,
         "monitor",
         "#e5634d",
-        "4K IPS з USB-C 90 Вт: один кабель і до ноутбука, і заряджання.",
+        "4K IPS with 90 W USB-C: one cable for both your laptop and charging.",
         {
             "screen_in": 27,
             "resolution": "3840x2160",
             "refresh_hz": 60,
             "panel": "IPS",
-            "color": "Білий",
+            "color": "White",
         },
     ),
     (
@@ -469,13 +474,13 @@ PRODUCTS = [
         6,
         "monitor",
         "#7b5cf0",
-        "Вигнутий ігровий монітор 165 Гц для глибокого занурення.",
+        "A curved 165 Hz gaming monitor for deep immersion.",
         {
             "screen_in": 32,
             "resolution": "2560x1440",
             "refresh_hz": 165,
             "panel": "VA",
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     (
@@ -488,13 +493,13 @@ PRODUCTS = [
         14,
         "monitor",
         "#3d84c6",
-        "Офісний монітор з регулюванням висоти й нахилу. Для тих, хто дбає про спину.",
+        "An office monitor with height and tilt adjustment. For those who care about their back.",
         {
             "screen_in": 23.8,
             "resolution": "1920x1080",
             "refresh_hz": 100,
             "panel": "IPS",
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     (
@@ -507,13 +512,13 @@ PRODUCTS = [
         10,
         "monitor",
         "#e2364f",
-        "Швидка IPS-матриця 180 Гц і QHD за доступну ціну.",
+        "A fast 180 Hz IPS panel and QHD at an affordable price.",
         {
             "screen_in": 27,
             "resolution": "2560x1440",
             "refresh_hz": 180,
             "panel": "IPS",
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     # --- Mini PCs ---
@@ -527,14 +532,14 @@ PRODUCTS = [
         9,
         "minipc",
         "#8a9bb5",
-        "Найменший Mac з дуже великим запасом продуктивності.",
+        "The smallest Mac with a huge amount of performance headroom.",
         {
             "cpu": "Apple M4",
             "ram_gb": 16,
             "storage_gb": 256,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "macOS",
-            "color": "Сріблястий",
+            "color": "Silver",
         },
     ),
     (
@@ -547,14 +552,14 @@ PRODUCTS = [
         4,
         "minipc",
         "#2f6bd8",
-        "Тихий міні-ПК, який кріпиться за монітором.",
+        "A quiet mini PC that mounts behind your monitor.",
         {
             "cpu": "Intel Core Ultra 5 125H",
             "ram_gb": 16,
             "storage_gb": 512,
-            "gpu": "Вбудована",
+            "gpu": "Integrated",
             "os": "Windows 11",
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     # --- Smartphones ---
@@ -568,7 +573,7 @@ PRODUCTS = [
         12,
         "phone",
         "#5aa0e0",
-        "Кнопка камери, чип A18 і камера 48 Мп.",
+        "A camera button, the A18 chip and a 48 MP camera.",
         {
             "screen_in": 6.1,
             "resolution": "2556x1179",
@@ -578,7 +583,7 @@ PRODUCTS = [
             "storage_gb": 128,
             "os": "iOS",
             "weight_g": 170,
-            "color": "Синій",
+            "color": "Blue",
         },
     ),
     (
@@ -591,7 +596,7 @@ PRODUCTS = [
         9,
         "phone",
         "#7e6ce0",
-        "Компактний флагман з яскравим екраном 120 Гц.",
+        "A compact flagship with a bright 120 Hz screen.",
         {
             "screen_in": 6.2,
             "resolution": "2340x1080",
@@ -601,7 +606,7 @@ PRODUCTS = [
             "storage_gb": 256,
             "os": "Android",
             "weight_g": 162,
-            "color": "Фіолетовий",
+            "color": "Purple",
         },
     ),
     (
@@ -614,7 +619,7 @@ PRODUCTS = [
         18,
         "phone",
         "#f07a2c",
-        "Камера з оптикою Leica і швидке заряджання 67 Вт.",
+        "A camera with Leica optics and 67 W fast charging.",
         {
             "screen_in": 6.67,
             "resolution": "2712x1220",
@@ -624,7 +629,7 @@ PRODUCTS = [
             "storage_gb": 256,
             "os": "Android",
             "weight_g": 195,
-            "color": "Сірий",
+            "color": "Gray",
         },
     ),
     (
@@ -637,7 +642,7 @@ PRODUCTS = [
         25,
         "phone",
         "#5fb3a0",
-        "Збалансований середняк з 6 роками оновлень.",
+        "A balanced mid-ranger with 6 years of updates.",
         {
             "screen_in": 6.7,
             "resolution": "2340x1080",
@@ -647,7 +652,7 @@ PRODUCTS = [
             "storage_gb": 256,
             "os": "Android",
             "weight_g": 198,
-            "color": "Зелений",
+            "color": "Green",
         },
     ),
     # --- Tablets ---
@@ -661,7 +666,7 @@ PRODUCTS = [
         6,
         "tablet",
         "#b48cf2",
-        "Планшет, якому вистачить потужності на монтаж і малювання.",
+        "A tablet with enough power for video editing and drawing.",
         {
             "screen_in": 11,
             "resolution": "2360x1640",
@@ -670,7 +675,7 @@ PRODUCTS = [
             "storage_gb": 128,
             "os": "iPadOS",
             "weight_g": 460,
-            "color": "Фіолетовий",
+            "color": "Purple",
         },
     ),
     (
@@ -683,7 +688,7 @@ PRODUCTS = [
         7,
         "tablet",
         "#4b8fd6",
-        "Стилус у комплекті й захист від води IP68.",
+        "Stylus included and IP68 water resistance.",
         {
             "screen_in": 10.9,
             "resolution": "2304x1440",
@@ -692,7 +697,7 @@ PRODUCTS = [
             "storage_gb": 128,
             "os": "Android",
             "weight_g": 497,
-            "color": "Сірий",
+            "color": "Gray",
         },
     ),
     # --- Smartwatches ---
@@ -706,14 +711,14 @@ PRODUCTS = [
         8,
         "watch",
         "#e04a6a",
-        "Найтонший Apple Watch з великим екраном.",
+        "The thinnest Apple Watch, with a big screen.",
         {
             "screen_in": 1.96,
             "os": "watchOS",
             "battery_h": 18,
             "weight_g": 35,
             "connection": "Bluetooth",
-            "color": "Рожевий",
+            "color": "Pink",
         },
     ),
     (
@@ -726,14 +731,14 @@ PRODUCTS = [
         10,
         "watch",
         "#3a8f6a",
-        "Точний трекінг сну й тренувань.",
+        "Accurate sleep and workout tracking.",
         {
             "screen_in": 1.47,
             "os": "Wear OS",
             "battery_h": 40,
             "weight_g": 34,
             "connection": "Bluetooth",
-            "color": "Зелений",
+            "color": "Green",
         },
     ),
     # --- Headphones ---
@@ -747,13 +752,13 @@ PRODUCTS = [
         11,
         "headphones",
         "#3a6fd8",
-        "Одне з найкращих шумозаглушень на ринку і 30 годин роботи.",
+        "Some of the best noise cancelling on the market and 30 hours of battery.",
         {
             "connection": "Bluetooth",
             "anc": True,
             "battery_h": 30,
             "weight_g": 250,
-            "color": "Чорний",
+            "color": "Black",
         },
     ),
     (
@@ -766,8 +771,8 @@ PRODUCTS = [
         16,
         "headphones",
         "#9aa7bd",
-        "Компактні навушники з прозорим режимом і просторовим звуком.",
-        {"connection": "Bluetooth", "anc": True, "battery_h": 6, "weight_g": 51, "color": "Білий"},
+        "Compact earbuds with transparency mode and spatial audio.",
+        {"connection": "Bluetooth", "anc": True, "battery_h": 6, "weight_g": 51, "color": "White"},
     ),
     (
         "jbl-tune-770nc",
@@ -779,13 +784,13 @@ PRODUCTS = [
         30,
         "headphones",
         "#f06a2c",
-        "Доступні накладні навушники з адаптивним шумозаглушенням.",
+        "Affordable on-ear headphones with adaptive noise cancelling.",
         {
             "connection": "Bluetooth",
             "anc": True,
             "battery_h": 70,
             "weight_g": 232,
-            "color": "Помаранчевий",
+            "color": "Orange",
         },
     ),
     (
@@ -798,13 +803,13 @@ PRODUCTS = [
         0,
         "headphones",
         "#b8893a",
-        "Впізнаваний стиль і понад 100 годин роботи. Очікуємо поставку.",
+        "Iconic style and over 100 hours of battery. Restock expected.",
         {
             "connection": "Bluetooth",
             "anc": False,
             "battery_h": 100,
             "weight_g": 186,
-            "color": "Коричневий",
+            "color": "Brown",
         },
     ),
     # --- Speakers ---
@@ -818,8 +823,8 @@ PRODUCTS = [
         13,
         "speaker",
         "#d93a5a",
-        "Гучна колонка з захистом IP67 і функцією павербанку.",
-        {"connection": "Bluetooth", "battery_h": 20, "weight_g": 960, "color": "Червоний"},
+        "A loud IP67 speaker that doubles as a power bank.",
+        {"connection": "Bluetooth", "battery_h": 20, "weight_g": 960, "color": "Red"},
     ),
     (
         "marshall-emberton-iii",
@@ -831,8 +836,8 @@ PRODUCTS = [
         5,
         "speaker",
         "#2d2f36",
-        "Компактна колонка з по-справжньому «маршалівським» звуком.",
-        {"connection": "Bluetooth", "battery_h": 32, "weight_g": 680, "color": "Чорний"},
+        "A compact speaker with a true Marshall sound.",
+        {"connection": "Bluetooth", "battery_h": 32, "weight_g": 680, "color": "Black"},
     ),
     # --- Keyboards ---
     (
@@ -845,8 +850,8 @@ PRODUCTS = [
         9,
         "keyboard",
         "#e0663c",
-        "Механіка з гарячою заміною перемикачів і трьома режимами підключення.",
-        {"connection": "2.4 ГГц / Bluetooth / USB", "switch_type": "Механічні", "color": "Сірий"},
+        "A mechanical keyboard with hot-swappable switches and three connection modes.",
+        {"connection": "2.4 GHz / Bluetooth / USB", "switch_type": "Mechanical", "color": "Gray"},
     ),
     (
         "logitech-mx-keys-s",
@@ -858,8 +863,8 @@ PRODUCTS = [
         14,
         "keyboard",
         "#4a7bd6",
-        "Тиха клавіатура для роботи з підсвіткою, що вмикається від руки.",
-        {"connection": "Bluetooth", "switch_type": "Ножичні", "color": "Графітовий"},
+        "A quiet work keyboard with backlight that turns on as your hands approach.",
+        {"connection": "Bluetooth", "switch_type": "Scissor", "color": "Graphite"},
     ),
     (
         "razer-blackwidow-v4",
@@ -871,8 +876,8 @@ PRODUCTS = [
         4,
         "keyboard",
         "#2fbf5a",
-        "Ігрова механіка з макроклавішами і коліщатком гучності.",
-        {"connection": "USB", "switch_type": "Механічні", "color": "Чорний"},
+        "A mechanical gaming keyboard with macro keys and a volume wheel.",
+        {"connection": "USB", "switch_type": "Mechanical", "color": "Black"},
     ),
     # --- Mice ---
     (
@@ -885,8 +890,8 @@ PRODUCTS = [
         20,
         "mouse",
         "#5a6170",
-        "Найзручніша робоча миша з тихими кліками і швидким коліщатком.",
-        {"connection": "Bluetooth", "dpi": 8000, "weight_g": 141, "color": "Графітовий"},
+        "The most comfortable work mouse, with quiet clicks and a fast scroll wheel.",
+        {"connection": "Bluetooth", "dpi": 8000, "weight_g": 141, "color": "Graphite"},
     ),
     (
         "razer-deathadder-v3",
@@ -898,8 +903,8 @@ PRODUCTS = [
         12,
         "mouse",
         "#2fbf5a",
-        "Легка ергономічна миша для кіберспорту.",
-        {"connection": "USB", "dpi": 30000, "weight_g": 59, "color": "Чорний"},
+        "A light ergonomic mouse for esports.",
+        {"connection": "USB", "dpi": 30000, "weight_g": 59, "color": "Black"},
     ),
     # --- Consoles & gamepads ---
     (
@@ -912,8 +917,8 @@ PRODUCTS = [
         6,
         "console",
         "#3a6fd8",
-        "Компактніша PS5 з дисководом і 1 ТБ пам'яті.",
-        {"storage_gb": 1024, "color": "Білий"},
+        "A more compact PS5 with a disc drive and 1 TB of storage.",
+        {"storage_gb": 1024, "color": "White"},
     ),
     (
         "switch-2",
@@ -925,8 +930,8 @@ PRODUCTS = [
         3,
         "console",
         "#e2364f",
-        "Гібридна консоль: вдома на телевізорі, в дорозі в руках.",
-        {"storage_gb": 256, "screen_in": 7.9, "color": "Чорний"},
+        "A hybrid console: on the TV at home, in your hands on the go.",
+        {"storage_gb": 256, "screen_in": 7.9, "color": "Black"},
     ),
     (
         "dualsense",
@@ -938,8 +943,8 @@ PRODUCTS = [
         22,
         "gamepad",
         "#5b8def",
-        "Адаптивні тригери і тактильна віддача, що відчувається.",
-        {"connection": "Bluetooth / USB", "color": "Білий"},
+        "Adaptive triggers and haptic feedback you can really feel.",
+        {"connection": "Bluetooth / USB", "color": "White"},
     ),
     (
         "xiaomi-gamepad-elite",
@@ -951,8 +956,8 @@ PRODUCTS = [
         15,
         "gamepad",
         "#7c5cf0",
-        "Геймпад для ПК і телефона з хорошою автономністю.",
-        {"connection": "2.4 ГГц / Bluetooth", "color": "Фіолетовий"},
+        "A gamepad for PC and phone with good battery life.",
+        {"connection": "2.4 GHz / Bluetooth", "color": "Purple"},
     ),
     # --- SSD & RAM ---
     (
@@ -965,7 +970,7 @@ PRODUCTS = [
         18,
         "ssd",
         "#e0663c",
-        "Один із найшвидших SSD на PCIe 4.0.",
+        "One of the fastest PCIe 4.0 SSDs.",
         {"storage_gb": 1024, "interface": "NVMe PCIe 4.0"},
     ),
     (
@@ -978,7 +983,7 @@ PRODUCTS = [
         10,
         "ssd",
         "#d6363a",
-        "Багато місця за розумні гроші.",
+        "Lots of space for reasonable money.",
         {"storage_gb": 2048, "interface": "NVMe PCIe 4.0"},
     ),
     (
@@ -991,7 +996,7 @@ PRODUCTS = [
         8,
         "ram",
         "#3d4fd1",
-        "Комплект на 32 ГБ для ігрової або робочої збірки.",
+        "A 32 GB kit for a gaming or workstation build.",
         {"ram_gb": 32, "memory_type": "DDR5"},
     ),
     (
@@ -1004,37 +1009,37 @@ PRODUCTS = [
         0,
         "ram",
         "#2fbf8a",
-        "Апгрейд для старшої платформи. Закінчився, але скоро буде.",
+        "An upgrade for older platforms. Sold out, back soon.",
         {"ram_gb": 16, "memory_type": "DDR4"},
     ),
 ]
 
 REVIEW_TEXTS = {
     5: [
-        "Чудова річ, рекомендую. Доставка швидка.",
-        "Користуюсь місяць, жодних нарікань. Вартий своїх грошей.",
-        "Перевершив очікування, якість збірки на висоті.",
-        "Брав на подарунок, дуже задоволені.",
+        "Great product, recommend it. Fast delivery.",
+        "Using it for a month, no complaints. Worth the money.",
+        "Exceeded my expectations, build quality is top-notch.",
+        "Bought it as a gift, very happy with it.",
     ],
     4: [
-        "Загалом добре, але ціна могла б бути нижчою.",
-        "Хороший вибір, є дрібні нюанси, але нічого критичного.",
-        "Все працює як треба, коробка трохи пом'ята при доставці.",
+        "Good overall, but the price could be lower.",
+        "A good choice, a few minor quirks but nothing critical.",
+        "Everything works as it should, the box got a bit dented in shipping.",
     ],
     3: [
-        "Нормально, але чекав трохи більшого.",
-        "Свої гроші відпрацьовує, без вау-ефекту.",
+        "It's fine, but I expected a bit more.",
+        "Worth the money, but no wow factor.",
     ],
-    2: ["Є питання до якості, довелось звертатись у підтримку."],
+    2: ["Some quality issues, I had to contact support."],
 }
 
 DEMO_CUSTOMERS = [
-    ("olena.demo@shop.local", "Олена К."),
-    ("andrii.demo@shop.local", "Андрій М."),
-    ("iryna.demo@shop.local", "Ірина С."),
-    ("taras.demo@shop.local", "Тарас Б."),
-    ("maria.demo@shop.local", "Марія Д."),
+    ("olena.demo@shop.local", "Olena K."),
+    ("andrii.demo@shop.local", "Andrii M."),
+    ("iryna.demo@shop.local", "Iryna S."),
+    ("taras.demo@shop.local", "Taras B."),
+    ("maria.demo@shop.local", "Maria D."),
     ("dmytro.demo@shop.local", None),
 ]
 
-DEMO_CITIES = ["Київ", "Львів", "Умань", "Вінниця", "Одеса", "Дніпро", "Полтава", "Черкаси"]
+DEMO_CITIES = ["Kyiv", "Lviv", "Uman", "Vinnytsia", "Odesa", "Dnipro", "Poltava", "Cherkasy"]
