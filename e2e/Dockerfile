@@ -11,7 +11,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /e2e
 
 COPY requirements.txt .
-RUN pip install -r requirements.txt \
+# libatomic1: Playwright's bundled Node.js needs it, and the slim image doesn't ship it.
+# It has to be there before `playwright install` runs, so --with-deps can't provide it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install -r requirements.txt \
     && playwright install --with-deps chromium \
     && chmod -R a+rx /ms-playwright
 
